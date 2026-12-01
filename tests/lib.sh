@@ -4,6 +4,10 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
+# Stand-ins go in $T/bin. lib/common.sh puts this folder first in place of the
+# Mac's Nix and Homebrew tool folders, which hold the real gh, runner-up and
+# tailscale on a Mac these scripts set up.
+export HR_TOOL_PATH="$T/bin"
 FAILED=0
 pass() { echo "  ok   $1"; }
 fail() { echo "  FAIL $1" >&2; FAILED=1; }
