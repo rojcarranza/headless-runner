@@ -2,6 +2,9 @@
 # shellcheck disable=SC2015,SC2016,SC2034 # pass/fail helpers never fail; stand-ins are single-quoted on purpose
 # Intent: the machine flake must evaluate for an Apple silicon Mac, with a
 # config folder built the way setup.sh builds it (the person's own settings).
+# Intent (the captain: "infisical cli doesnt install"): the machine stage
+# installs Infisical's command from Infisical's Homebrew tap, and every shell
+# finds Homebrew's folder, after the Nix tools.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"
@@ -16,4 +19,15 @@ ensure_machine_file
 assemble_config "$dir"
 drv="$(nix eval --raw "path:$dir#darwinConfigurations.machine.system.drvPath")"
 case "$drv" in /nix/store/*-darwin-system-*.drv) pass "machine flake evaluates for aarch64-darwin" ;; *) fail "unexpected result: $drv" ;; esac
+
+# The Brewfile the activation hands to brew bundle, and the PATH nix-darwin's
+# /etc/zshenv gives every shell.
+cfg="$(nix eval --json "path:$dir#darwinConfigurations.machine.config" \
+  --apply 'c: { brewfile = c.homebrew.brewfile; path = c.environment.systemPath; }')"
+brewfile="$(jq -r .brewfile <<< "$cfg")" path="$(jq -r .path <<< "$cfg")"
+assert_contains "$brewfile" 'tap "infisical/get-cli"' "the Brewfile taps Infisical's own tap"
+# Homebrew 6 and later load a non-official tap's formula only when it is trusted.
+assert_contains "$brewfile" 'brew "infisical/get-cli/infisical", trusted: true' "and installs its infisical formula, trusted"
+assert_eq "${path##*:}" /opt/homebrew/bin "Homebrew's folder ends every shell's PATH"
+assert_contains ":$path:" ":/run/current-system/sw/bin:" "the Nix system's tools stay on that PATH, so they come before Homebrew's"
 done_tests

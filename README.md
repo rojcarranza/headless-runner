@@ -19,6 +19,8 @@ declarative Homebrew, owned small Macs as CI runners, fixed job slots) is the
 reason the setup is layered this way. Versions are in `machine/flake.nix` with
 `machine/flake.lock` (headless, runner-up, no-mistakes, gh-axi) and `pins.env` (Xcode).
 Claude Code is left unpinned: Anthropic's native build keeps itself up to date.
+So is the Infisical CLI, which comes from Infisical's own Homebrew tap
+(nixpkgs trails its releases); a Mac keeps the version it first installed.
 
 ## Run it
 
@@ -45,7 +47,7 @@ skipped. The stages, in order:
 | Stage | What runs | What only you do |
 | --- | --- | --- |
 | `account` | Checks admin and secure token, turns on Remote Login, makes the user's SSH key and `~/Dev/github.com` | Paste the public key of the computer that will add this one in Infinitary (once). It must be that computer's key, not this Mac's own: the stage refuses the own key |
-| `machine` | headless: Nix, FileVault off, auto sign-in, never asleep (lid closed too), key-only SSH, Tailscale, the shared CI tools (`gh` with `gh-axi`, which the scripts use for every GitHub call except sign-in), and a Rancher Desktop defaults profile; it opens Rancher Desktop once so Docker exists | Approve the Tailscale page it opens; click Open in macOS's window when Rancher Desktop first starts; turn off key expiry for the computer in Tailscale's admin page |
+| `machine` | headless: Nix, FileVault off, auto sign-in, never asleep (lid closed too), key-only SSH, Tailscale, the shared CI tools (`gh` with `gh-axi`, which the scripts use for every GitHub call except sign-in), the Infisical CLI (`infisical`, for secrets), Homebrew's folder at the end of every shell's PATH (after the Nix tools), and a Rancher Desktop defaults profile; it opens Rancher Desktop once so Docker exists | Approve the Tailscale page it opens; click Open in macOS's window when Rancher Desktop first starts; turn off key expiry for the computer in Tailscale's admin page; sign in to Infisical with `infisical login` when a project needs it |
 | `claude-code` | Claude Code, which Infinitary runs its work with, from Anthropic's native installer at `~/.local/bin/claude`; puts that folder on PATH in `~/.zshenv`, the only profile a non-interactive SSH command reads, and checks that `claude --version` answers there by name | Nothing now; you sign it in to Claude later, through Infinitary's setup card |
 | `xcode` | Xcode from the App Store (27.1 or later), license, first launch, iOS platform, the iPhone 18 Pro and iPad Pro 11-inch (M5) simulators. Device Hub is part of Xcode | Sign in to the App Store |
 | `runner-up` | Installs runner-up as a login agent with one host place on this Mac; makes this repository a clone at `~/Dev/github.com/rojcarranza/headless-runner` | Sign in to GitHub (`gh auth login` shows a code; gh-axi has no sign-in command, so this and `gh auth setup-git` are the only plain `gh` calls) |
@@ -115,7 +117,7 @@ checks need.
 - A Mac set up before a stage was added (such as `claude-code`) gets it with
   `git pull` in its clone, then `bash setup.sh`: only the stages not done yet run.
 - A change to a stage that is already done, such as a tool added to `machine/`
-  (gh-axi), reaches it with `git pull`, then that stage again:
+  (gh-axi, infisical), reaches it with `git pull`, then that stage again:
   `bash setup.sh machine`.
 - `machines/<name>.json` holds one computer's public settings (user, host name,
   public SSH keys, auto sign-in). Edit it, then `bash setup.sh machine`.
