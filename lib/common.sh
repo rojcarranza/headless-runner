@@ -9,10 +9,12 @@ HR_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=pins.env
 . "$HR_ROOT/pins.env"
 
-# The computer's name is the short name of the user running the scripts.
 # Tools from the machine's Nix system and Homebrew, once the machine stage has run.
-export PATH="/run/current-system/sw/bin:/opt/homebrew/bin:$PATH"
+# HR_TOOL_PATH replaces those folders: the tests name their stand-ins' folder,
+# or on a set-up Mac the real gh would run gh auth login in place of its stand-in.
+export PATH="${HR_TOOL_PATH:-/run/current-system/sw/bin:/opt/homebrew/bin}:$PATH"
 
+# The computer's name is the short name of the user running the scripts.
 HR_NAME="${HR_NAME:-$(id -un)}"
 # Projects live in one place on every computer: ~/Dev/github.com/<owner>/<repo>.
 DEV_HOME="${DEV_HOME:-$HOME/Dev/github.com}"

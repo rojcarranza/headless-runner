@@ -1,7 +1,7 @@
 # What every task and iOS app needs, on top of the headless layer.
 # settings.json (one per computer, from machines/<name>.json) holds the
 # headless options: user, hostName, sshKeys, autoLogin, tailscale, extras.
-{ inputs, pkgs, ... }:
+{ inputs, pkgs, lib, config, ... }:
 let
   system = "aarch64-darwin";
 in
@@ -25,7 +25,9 @@ in
 
   # Homebrew itself is installed by stages/machine.sh before the switch.
   # Rancher Desktop gives Docker, which PraiseLineup's scripts open themselves;
-  # mas installs Xcode from the App Store.
+  # mas installs Xcode from the App Store. infisical is the secrets command
+  # (infisical login, PraiseLineup's release upload and nightly); Infisical's own
+  # tap ships each release as it lands, while nixpkgs trails it.
   homebrew = {
     enable = true;
     onActivation = {
@@ -33,9 +35,19 @@ in
       upgrade = false;
       cleanup = "none";
     };
-    brews = [ "mas" ];
+    taps = [ "infisical/get-cli" ];
+    brews = [
+      "mas"
+      "infisical/get-cli/infisical"
+    ];
     casks = [ "rancher" ];
   };
+
+  # nix-darwin's /etc/zprofile leaves out macOS's path_helper, the only thing
+  # that read /etc/paths.d/homebrew, so without this line brew, mas and infisical
+  # are "command not found" in Terminal and over SSH. Last, so the nix tools
+  # above (git, python3) still come before Homebrew's copies.
+  environment.systemPath = lib.mkAfter [ "${config.homebrew.prefix}/bin" ];
 
   # On a laptop, "never sleep" is not enough: the lid closing still sleeps it.
   # headless's own extras (power, Spotlight, Siri) stay as they are.

@@ -56,6 +56,13 @@ claude_over_ssh() {
     -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o ConnectTimeout=15 \
     "$HR_NAME@127.0.0.1" claude --version
 }
+# A fresh login shell of this user, as Terminal starts one: its PATH is built by
+# /etc/zshenv and the profiles. Not this script's PATH, which lists Homebrew's
+# folder itself (lib/common.sh) and so finds infisical where Terminal does not.
+# The tests name their own zsh in HR_ZSH.
+runs_in_login_shell() {
+  env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "${HR_ZSH:-/bin/zsh}" -lc "$*"
+}
 
 # Tailscale SSH answers port 22 itself and, in check mode, asks the person for a
 # browser approval every 12 hours; macOS's own sshd takes the first mate's key.
@@ -87,6 +94,7 @@ check "iPhone 18 Pro simulator" bash -c "xcrun simctl list devices available | g
 check "iPad Pro 11-inch (M5) simulator" bash -c "xcrun simctl list devices available | grep -q '^ *iPad Pro 11-inch (M5) ('"
 check "Rancher Desktop is installed" test -d "${HR_RANCHER_APP:-/Applications/Rancher Desktop.app}"
 for t in git gh gh-axi python3 no-mistakes; do check "$t is present" command -v "$t"; done
+check "infisical runs by name in a fresh login shell" runs_in_login_shell infisical --version
 check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude" --version
 check "claude runs by name in a non-interactive SSH command" claude_over_ssh
 check "DEV_HOME is set to $DEV_HOME in ~/.zprofile" grep -qxF "export DEV_HOME=\"$DEV_HOME\"" "$HOME/.zprofile"

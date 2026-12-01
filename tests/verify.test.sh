@@ -41,7 +41,19 @@ printf '#!/bin/sh\necho "ok    read with $1"\necho "ok    password sign-in refus
 export HR_RANCHER_APP="$T/rancher"
 # Claude Code as the claude-code stage leaves it, and SSH commands run as sshd runs them.
 install_claude_native "$HOME" 2.1.330
-printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' > "$HOME/.zshenv"
+# infisical as Homebrew links it, printing what 0.45.15 prints. A shell's PATH
+# comes from nix-darwin's /etc/zshenv, which lists Homebrew's folder last; the
+# first ~/.zshenv line stands in for it, so this computer's own /etc/zshenv
+# cannot decide the result. write_zshenv 0: a Mac whose shells lack the folder.
+mkdir -p "$T/homebrew/bin"
+printf '#!/bin/sh\necho "infisical version 0.45.15"\n' > "$T/homebrew/bin/infisical"
+chmod +x "$T/homebrew/bin/infisical"
+write_zshenv() {
+  if [ "${1-1}" = 1 ]; then echo "export PATH=/usr/bin:/bin:/usr/sbin:/sbin:$T/homebrew/bin"; else echo "export PATH=/usr/bin:/bin:/usr/sbin:/sbin"; fi > "$HOME/.zshenv"
+  printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshenv"
+}
+write_zshenv
+HR_ZSH="$(command -v zsh)"; export HR_ZSH
 stand_in_ssh "$T/bin"
 # GitHub answers git@github.com with its greeting (and exit 1) while the key is on the account (GH_KEY=none: refused).
 mv "$T/bin/ssh" "$T/bin/ssh-host"
@@ -140,4 +152,15 @@ out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "a Mac with no GitHub sign-in fails the run"
 assert_contains "$out" "FAIL  GitHub sign-in works" "and names the line"
 rm "$T/signed-out"
+
+# Intent (the captain): the Infisical CLI must answer on a work computer. On one,
+# infisical was installed in Homebrew's folder, but Terminal's login shell had
+# no such folder on PATH, so infisical login said command not found.
+assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    infisical runs by name in a fresh login shell" "infisical on a login shell's PATH passes its line"
+write_zshenv 0
+# verify.sh's own PATH finds infisical here, as lib/common.sh's does on a Mac.
+out="$(PATH="$T/bin:$T/homebrew/bin:$PATH" "$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "infisical installed but off a login shell's PATH fails the run"
+assert_contains "$out" "FAIL  infisical runs by name in a fresh login shell" "and names the line"
+write_zshenv
 done_tests
