@@ -21,8 +21,11 @@ stub curl '[ -z "${CURL_FAIL-}" ] || exit 6; cat "${2:?}"'
 # gh: the stage must never call it (the Mac gets no permission to manage keys); a call is logged and fails.
 stub gh 'echo "gh $*" >> "$LOG"; exit 1'
 # ssh: GitHub greets only when the account holds the key and known_hosts has a host key.
+# The key is read into a variable first: macOS's /bin/sh (bash 3.2) misreads a
+# double-quoted awk program inside "$(...)" and hands awk a broken one.
 stub ssh 'echo "ssh $*" >> "$LOG"
-grep -qxF "$(awk "{print \$1, \$2}" "$HOME/.ssh/id_ed25519.pub")" "$T/account" && grep -q "^github.com " "$HOME/.ssh/known_hosts" \
+key=$(awk "{print \$1, \$2}" "$HOME/.ssh/id_ed25519.pub")
+grep -qxF "$key" "$T/account" && grep -q "^github.com " "$HOME/.ssh/known_hosts" \
   && { echo "Hi octo! You'"'"'ve successfully authenticated, but GitHub does not provide shell access."; exit 1; }
 echo "git@github.com: Permission denied (publickey)." >&2; exit 255'
 # open: the person adds the key on GitHub when the page opens (ADD=0: they do not).
