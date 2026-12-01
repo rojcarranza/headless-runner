@@ -13,13 +13,17 @@ The README explains how a person runs them; this file says how to change them.
 - No secret in any file: no password, token or private key. `setup.sh` asks the
   password once and keeps it in `HR_PASSWORD` in memory; headless reads it
   through its `cmd:` store. Sign-ins stay the person's steps.
-- Xcode's version is pinned in `pins.env`. headless, runner-up, no-mistakes and gh-axi
-  are pinned in `machine/flake.nix` and `machine/flake.lock`; change both
-  together (the machine stage runs headless's scripts from the commit in
-  `flake.lock`). Do not edit `machine/flake.lock` by hand:
-  `nix flake lock path:$PWD/machine`. The gate only evaluates the flake and
-  never builds gh-axi: a gh-axi bump needs a new `pnpmDeps` hash in
-  `machine/gh-axi.nix` and a real `nix build` of it (also for aarch64-darwin).
+- Xcode's version is pinned in `pins.env`. headless, runner-up, no-mistakes, gh-axi
+  and chrome-devtools-axi are pinned in `machine/flake.nix` and
+  `machine/flake.lock`; change both together (the machine stage runs headless's
+  scripts from the commit in `flake.lock`). Do not edit `machine/flake.lock` by
+  hand: `nix flake lock path:$PWD/machine`. The gate only evaluates the flake and
+  never builds gh-axi or chrome-devtools-axi: a bump of either needs a new
+  `pnpmDeps` hash in its `machine/<tool>.nix` and a real `nix build` of it (also
+  for aarch64-darwin). chrome-devtools-axi's engine, chrome-devtools-mcp, is
+  pinned by version and hash in `machine/chrome-devtools-mcp.nix`. Keep
+  chrome-devtools-axi and its engine at the versions the dotfiles pin; never
+  install them with npx or chrome-devtools-axi's own `update` or `setup` command.
 - Plain `gh` stays only for `gh auth login` and `gh auth setup-git`, which
   gh-axi has no command for; every other GitHub call goes through `gh-axi`.
 - The gate is `./scripts/check.sh`: `bash -n`, shellcheck, the secret scan, the

@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "chrome-devtools-axi": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793281586,
+        "narHash": "sha256-XMeloUNC98VipLyjRTjaXLMXRyhmHgJ/d/mA/v5x9Ss=",
+        "owner": "kunchenguid",
+        "repo": "chrome-devtools-axi",
+        "rev": "f953554c3a031978dc30c46866aa5ec1b52b6e6e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kunchenguid",
+        "ref": "chrome-devtools-axi-v0.1.46",
+        "repo": "chrome-devtools-axi",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -200,6 +217,7 @@
     },
     "root": {
       "inputs": {
+        "chrome-devtools-axi": "chrome-devtools-axi",
         "gh-axi": "gh-axi",
         "headless": "headless",
         "nix-darwin": [

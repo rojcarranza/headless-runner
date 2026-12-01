@@ -5,6 +5,8 @@
 # at the screen. Stand-ins print what macOS prints; FILEVAULT, LID, RESTING and PLACE_MACHINE break one
 # check each, and CONSOLE sets which user is at the screen. Intent (the
 # captain): verify.sh also checks claude --version in a non-interactive SSH command.
+# Intent (the captain): a work computer runs chrome-devtools-axi by name in every
+# shell, and it works there, which needs Google Chrome.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 export HOME="$T/home" HR_NAME=builder DEV_HOME="$T/home/Dev/github.com"
@@ -38,18 +40,22 @@ stub osascript 'exit 0'
 HV="$DEV_HOME/kunchenguid/headless/skills/headless/scripts/mac/verify.sh"
 mkdir -p "$(dirname "$HV")" "$T/rancher" "$HOME/Library/LaunchAgents"
 printf '#!/bin/sh\necho "ok    read with $1"\necho "ok    password sign-in refused (key only)"\nif [ "${FILEVAULT-off}" = on ]; then echo "FAIL  FileVault off (needed for automatic sign-in) (found true, want false)"; else echo "ok    FileVault off (needed for automatic sign-in)"; fi\n' > "$HV"
-export HR_RANCHER_APP="$T/rancher"
+export HR_RANCHER_APP="$T/rancher" HR_CHROME_APP="$T/chrome"
+mkdir -p "$T/chrome"
 # Claude Code as the claude-code stage leaves it, and SSH commands run as sshd runs them.
 install_claude_native "$HOME" 2.1.330
-# infisical as Homebrew links it, printing what 0.45.15 prints. A shell's PATH
-# comes from nix-darwin's /etc/zshenv, which lists Homebrew's folder last; the
-# first ~/.zshenv line stands in for it, so this computer's own /etc/zshenv
-# cannot decide the result. write_zshenv 0: a Mac whose shells lack the folder.
-mkdir -p "$T/homebrew/bin"
+# infisical as Homebrew links it, printing what 0.45.15 prints, and
+# chrome-devtools-axi as the Nix system links it, printing what 0.1.46 prints.
+# A shell's PATH comes from nix-darwin's /etc/zshenv, which lists the Nix
+# system's folder first and Homebrew's folder last; the first ~/.zshenv line
+# stands in for it, so this computer's own /etc/zshenv cannot decide the
+# result. write_zshenv 0: a Mac whose shells lack Homebrew's folder.
+mkdir -p "$T/homebrew/bin" "$T/system/bin"
 printf '#!/bin/sh\necho "infisical version 0.45.15"\n' > "$T/homebrew/bin/infisical"
-chmod +x "$T/homebrew/bin/infisical"
+printf '#!/bin/sh\necho "0.1.46"\n' > "$T/system/bin/chrome-devtools-axi"
+chmod +x "$T/homebrew/bin/infisical" "$T/system/bin/chrome-devtools-axi"
 write_zshenv() {
-  if [ "${1-1}" = 1 ]; then echo "export PATH=/usr/bin:/bin:/usr/sbin:/sbin:$T/homebrew/bin"; else echo "export PATH=/usr/bin:/bin:/usr/sbin:/sbin"; fi > "$HOME/.zshenv"
+  if [ "${1-1}" = 1 ]; then echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin:$T/homebrew/bin"; else echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin"; fi > "$HOME/.zshenv"
   printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshenv"
 }
 write_zshenv
@@ -163,4 +169,19 @@ out="$(PATH="$T/bin:$T/homebrew/bin:$PATH" "$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "infisical installed but off a login shell's PATH fails the run"
 assert_contains "$out" "FAIL  infisical runs by name in a fresh login shell" "and names the line"
 write_zshenv
+
+assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    chrome-devtools-axi runs by name in a fresh login shell" "chrome-devtools-axi in the Nix system's folder passes its line"
+# A Mac whose system was built before chrome-devtools-axi was added. A check
+# that read verify.sh's own PATH would pass here on a Mac set up with it.
+mv "$T/system/bin/chrome-devtools-axi" "$T/chrome-devtools-axi"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "no chrome-devtools-axi in a login shell fails the run"
+assert_contains "$out" "FAIL  chrome-devtools-axi runs by name in a fresh login shell" "and names the line"
+mv "$T/chrome-devtools-axi" "$T/system/bin/chrome-devtools-axi"
+assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    Google Chrome is installed" "an installed Google Chrome passes its line"
+rmdir "$T/chrome"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac without Google Chrome fails the run"
+assert_contains "$out" "FAIL  Google Chrome is installed (chrome-devtools-axi drives it)" "and names the line"
+mkdir "$T/chrome"
 done_tests
