@@ -2,9 +2,9 @@
 # shellcheck disable=SC2015,SC2016,SC2034 # pass/fail helpers never fail; stand-ins are single-quoted on purpose
 # Intent: the machine flake must evaluate for an Apple silicon Mac, with a
 # config folder built the way setup.sh builds it (the person's own settings).
-# Intent (the captain: "infisical cli doesnt install"): the machine stage
-# installs Infisical's command from Infisical's Homebrew tap, and every shell
-# finds Homebrew's folder, after the Nix tools.
+# Intent (the captain): a work computer gets the Infisical CLI. The machine
+# stage installs it from Infisical's Homebrew tap, and every shell finds
+# Homebrew's folder, after the Nix tools.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"

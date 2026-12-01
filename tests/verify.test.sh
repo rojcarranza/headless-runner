@@ -153,7 +153,7 @@ assert_eq "$rc" 1 "a Mac with no GitHub sign-in fails the run"
 assert_contains "$out" "FAIL  GitHub sign-in works" "and names the line"
 rm "$T/signed-out"
 
-# Intent (the captain: "infisical cli doesnt install"): on the runner Mac,
+# Intent (the captain): the Infisical CLI must answer on a work computer. On one,
 # infisical was installed in Homebrew's folder, but Terminal's login shell had
 # no such folder on PATH, so infisical login said command not found.
 assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    infisical runs by name in a fresh login shell" "infisical on a login shell's PATH passes its line"
