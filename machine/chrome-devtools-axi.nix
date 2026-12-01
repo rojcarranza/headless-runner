@@ -11,8 +11,7 @@ stdenv.mkDerivation (finalAttrs: {
   inherit src;
 
   nativeBuildInputs = [ nodejs pnpm pnpmConfigHook makeWrapper ];
-  # Host node lets patchShebangs rewrite `#!/usr/bin/env node` to the store's node,
-  # so the tool never needs node on PATH.
+  # Host node lets patchShebangs rewrite `#!/usr/bin/env node` to the store's node.
   buildInputs = [ nodejs ];
 
   pnpmDeps = fetchPnpmDeps {
@@ -36,12 +35,16 @@ stdenv.mkDerivation (finalAttrs: {
     cp -r node_modules $out/lib/chrome-devtools-axi/
     chmod +x $out/lib/chrome-devtools-axi/dist/bin/chrome-devtools-axi.js
     # Use the fixed-version engine from chrome-devtools-mcp.nix instead of
-    # `npx chrome-devtools-mcp@latest`, with its usage statistics and update
-    # checks off. The bridge starts from this same wrapper, so it inherits both.
+    # `npx chrome-devtools-mcp@latest`, with its usage statistics off; its
+    # update check is turned off in chrome-devtools-mcp.nix, because the bridge
+    # passes the engine no other CHROME_DEVTOOLS_MCP_* setting.
+    # The CLI starts its bridge as `node` by name, and work Macs have no node on
+    # PATH, so the store's node goes first; the bridge runs the engine on that
+    # same node. The bridge inherits this wrapper's environment.
     makeWrapper $out/lib/chrome-devtools-axi/dist/bin/chrome-devtools-axi.js $out/bin/chrome-devtools-axi \
+      --prefix PATH : ${lib.makeBinPath [ nodejs ]} \
       --set-default CHROME_DEVTOOLS_AXI_MCP_PATH ${chrome-devtools-mcp}/${chrome-devtools-mcp.entry} \
-      --set CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS 1 \
-      --set CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS 1
+      --set CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS 1
     runHook postInstall
   '';
 
