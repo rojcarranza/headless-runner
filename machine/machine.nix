@@ -18,6 +18,12 @@ in
     # gh-axi runs gh underneath, so gh stays installed beside it.
     pkgs.gh
     (pkgs.callPackage ./gh-axi.nix { src = inputs.gh-axi; })
+    # Agents' browser tool. It drives the Google Chrome already in /Applications,
+    # headless; this setup does not install Chrome.
+    (pkgs.callPackage ./chrome-devtools-axi.nix {
+      src = inputs.chrome-devtools-axi;
+      chrome-devtools-mcp = pkgs.callPackage ./chrome-devtools-mcp.nix { };
+    })
     pkgs.python3
     pkgs.jq
     pkgs.shellcheck

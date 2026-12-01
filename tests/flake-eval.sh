@@ -5,6 +5,8 @@
 # Intent (the captain): a work computer gets the Infisical CLI. The machine
 # stage installs it from Infisical's Homebrew tap, and every shell finds
 # Homebrew's folder, after the Nix tools.
+# Intent (the captain): a work computer gets chrome-devtools-axi from the
+# machine flake, so every shell finds it in the Nix system's folder.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"
@@ -23,8 +25,10 @@ case "$drv" in /nix/store/*-darwin-system-*.drv) pass "machine flake evaluates f
 # The Brewfile the activation hands to brew bundle, and the PATH nix-darwin's
 # /etc/zshenv gives every shell.
 cfg="$(nix eval --json "path:$dir#darwinConfigurations.machine.config" \
-  --apply 'c: { brewfile = c.homebrew.brewfile; path = c.environment.systemPath; }')"
+  --apply 'c: { brewfile = c.homebrew.brewfile; path = c.environment.systemPath;
+    tools = map (p: p.pname or p.name) c.environment.systemPackages; }')"
 brewfile="$(jq -r .brewfile <<< "$cfg")" path="$(jq -r .path <<< "$cfg")"
+assert_eq "$(jq -r '.tools | index("chrome-devtools-axi") != null' <<< "$cfg")" true "the Nix system installs chrome-devtools-axi"
 assert_contains "$brewfile" 'tap "infisical/get-cli"' "the Brewfile taps Infisical's own tap"
 # Homebrew 6 and later load a non-official tap's formula only when it is trusted.
 assert_contains "$brewfile" 'brew "infisical/get-cli/infisical", trusted: true' "and installs its infisical formula, trusted"
