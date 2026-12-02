@@ -26,10 +26,24 @@ The README explains how a person runs them; this file says how to change them.
   install them with npx or chrome-devtools-axi's own `update` or `setup` command.
 - Plain `gh` stays only for `gh auth login` and `gh auth setup-git`, which
   gh-axi has no command for; every other GitHub call goes through `gh-axi`.
-- The gate is `./scripts/check.sh`: `bash -n`, shellcheck, the secret scan, the
+- The quick check is `baseline lint .`: shellcheck and ruff (ruff from the
+  machine flake's nixpkgs), the secret scan, the size check and the test
+  searches, with today's findings listed in `.baseline-lint-known`.
+- `./scripts/check.sh` is the full run: `bash -n`, shellcheck, the secret scan, the
   size check (`scripts/size-check.py`, which reads `.baseline-long-files`), the
   script tests in `tests/` (stand-ins print what macOS prints) and the machine
   flake evaluating for `aarch64-darwin`. It runs on Linux (with zsh). What only
   a run on a real Mac proves is listed in the README under "What the checks
   cannot prove".
+- The gate runs the quick check as its lint and `./scripts/check.sh` as its tests.
 - Pull requests go through the no-mistakes gate, like the rest of this setup.
+<!-- baseline:start v2 - kept current by baseline -->
+## Working rules
+- Find or create the issue first. Name the branch `<type>/<short-topic>`.
+- Run the quick check, then push once through the gate: no-mistakes.
+- Secrets live in Infisical. Never commit one or put one on a command line.
+- No code file over 1,000 lines.
+- Keep the README and documents current in the same pull request.
+- Read VISION.md before judging what is worth building, once it exists.
+- Write and fix tests by the test rules in `~/.baseline/rules/test-rules.md`.
+<!-- baseline:end -->

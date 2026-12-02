@@ -4,7 +4,7 @@
 # Mac reaches itself by key, and no password is written to any file.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-export HOME="$T/home" HR_NAME=builder HR_PASSWORD="sentinel-password-9f3"
+export HOME="$T/home" HR_NAME=builder HR_PASSWORD="sentinel-password-9f3" # baseline:allow-secret: a fixture password, never a real one
 mkdir -p "$HOME/.ssh" "$T/repo/machines" "$T/repo/keys"
 make_key "$T/own"; make_key "$T/pro"
 cp "$T/pro.pub" "$T/repo/keys/first-mate.pub"

@@ -3,17 +3,22 @@
 .baseline-long-files. A listed file may shrink but never grow.
   ./scripts/size-check.py [DIR]    check DIR, the top of a git working copy
                                    (default: the repository)
-Exit codes: 0 ok, 1 a new or grown file over the limit, 2 a usage error.
+Exit codes: 0 ok, 1 a new file over the limit or a listed file that grew, 2 a usage error.
 
-This is a standard-library copy of the baseline program's size command, so the
-gate needs no program installed. Keep its code-file rules, list format and
-messages the same as baseline's, so the program and this copy agree on one list.
+This is a standard-library copy of the baseline program's size command, so
+./scripts/check.sh runs without the baseline program, on Linux too. The gate's
+lint runs baseline's own size check. Both read one list, which baseline writes
+with every file over its 900-line warning line; this copy fails only a file over
+1,000 lines that is new to the list, or a listed file that grew. Keep its
+code-file rules, list format and messages the same as baseline's, so the
+program and this copy agree on one list.
 """
 import subprocess
 import sys
 from pathlib import Path
 
 LIMIT = 1000
+WARN = 900
 LIST_FILE = ".baseline-long-files"
 CODE_EXTENSIONS = {
     ".swift", ".go", ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".sh", ".bash", ".nix",
@@ -76,25 +81,28 @@ def read_list(root):
 
 
 def measure(root):
-    """Return (over, problems, notes): files over the limit, failures and shrink notes."""
+    """Return (over, problems, notes): files over the warning line, failures and notes."""
     listed = read_list(root)
     over = {}
     for rel in files(root):
         if is_code(rel):
             count = line_count(root / rel)
-            if count > LIMIT:
+            if count > WARN:
                 over[rel] = count
     problems, notes = [], []
     for rel, count in sorted(over.items()):
         if rel not in listed:
-            problems.append("%s has %d lines and is not on the list" % (rel, count))
+            if count > LIMIT:
+                problems.append("%s has %d lines and is not on the list" % (rel, count))
+            else:
+                notes.append(f"{rel} has {count} lines, past the {WARN}-line warning line; split it before it reaches {LIMIT}")
         elif count > listed[rel]:
             problems.append("%s grew from %d to %d lines" % (rel, listed[rel], count))
         elif count < listed[rel]:
             notes.append("%s shrank from %d to %d lines; update the list" % (rel, listed[rel], count))
     for rel in sorted(listed):
         if rel not in over:
-            notes.append("%s is under the limit or gone; remove it from the list" % rel)
+            notes.append("%s is under the warning line or gone; remove it from the list" % rel)
     return over, problems, notes
 
 
@@ -112,7 +120,7 @@ def main(argv):
         print("fail: " + line)
     for line in notes:
         print("note: " + line)
-    print("size: %d files over %d lines, %d problems" % (len(over), LIMIT, len(problems)))
+    print("size: %d files over %d lines, %d problems" % (len(over), WARN, len(problems)))
     if problems:
         print("next: split the file; listed files may shrink but never grow")
     return 1 if problems else 0
