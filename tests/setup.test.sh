@@ -4,7 +4,7 @@
 # stops where something fails, and picks up there when run again.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-export HOME="$T/home" HR_NAME=builder HR_PASSWORD="sentinel-password-9f3" LOG="$T/log" LOGPW="$T/logpw"
+export HOME="$T/home" HR_NAME=builder HR_PASSWORD="sentinel-password-9f3" LOG="$T/log" LOGPW="$T/logpw" # baseline:allow-secret: a fixture password, never a real one
 mkdir -p "$HOME" "$T/bin"
 # A Mac's answer to uname, so the Apple silicon check passes on this computer.
 printf '#!/bin/sh\n[ "$1" = -m ] && echo arm64 || echo Darwin\n' > "$T/bin/uname"; chmod +x "$T/bin/uname"
