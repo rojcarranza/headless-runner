@@ -1,0 +1,17 @@
+{
+  "languages": ["shell", "nix", "python"],
+  "test_command": "./scripts/check.sh",
+  "lint_steps": {
+    "shellcheck": "shellcheck -f gcc -x setup.sh verify.sh stages/*.sh projects/*.sh lib/*.sh scripts/*.sh tests/*.sh",
+    "ruff": "nix shell --inputs-from ./machine nixpkgs#ruff -c ruff check --isolated --quiet --output-format concise ."
+  },
+  "quick_check": "baseline lint .",
+  "test_picker": "none: the whole suite runs in about 30 seconds, so the gate runs all of it on every push",
+  "nightly_suite": "none: the gate runs the whole suite on every push, and the project has no scheduler",
+  "unit_tests": "none: every test runs the scripts as programs against stand-ins in a scratch folder, so all are integration tests",
+  "nightly_label": "none: no test needs a network, a simulator or a real service",
+  "gate_command": "no-mistakes",
+  "uses_secrets": false,
+  "rule_files": ["AGENTS.md"],
+  "hooks": []
+}

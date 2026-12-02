@@ -1,0 +1,13 @@
+# Lint findings when each check was first listed: check, tab, path, tab, findings.
+# A count may shrink but not grow. A check named alone had no findings then.
+one-sentence
+one-sentence	AGENTS.md	8
+one-sentence	README.md	29
+step:ruff
+step:ruff	scripts/size-check.py	11
+step:shellcheck
+test-asserts
+test-process
+test-retry
+test-sleep
+ui-structure
