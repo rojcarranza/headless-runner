@@ -95,7 +95,7 @@ def measure(root):
             if count > LIMIT:
                 problems.append("%s has %d lines and is not on the list" % (rel, count))
             else:
-                notes.append("%s has %d lines, past the %d-line warning line; split it before it reaches %d" % (rel, count, WARN, LIMIT))
+                notes.append(f"{rel} has {count} lines, past the {WARN}-line warning line; split it before it reaches {LIMIT}")
         elif count > listed[rel]:
             problems.append("%s grew from %d to %d lines" % (rel, listed[rel], count))
         elif count < listed[rel]:
