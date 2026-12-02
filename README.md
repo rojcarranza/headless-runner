@@ -135,10 +135,17 @@ checks need.
 
 ## Checks
 
-`./scripts/check.sh` is the gate: `bash -n`, shellcheck, a secret scan, a size
+`./scripts/check.sh` is the full run: `bash -n`, shellcheck, a secret scan, a size
 check, the script tests in `tests/` and the flake evaluating for an Apple
 silicon Mac. It runs on Linux (with zsh) or a Mac and spends no GitHub Actions
 minutes.
+
+The project follows the owner's baseline setup (`.baseline/profile.json`).
+The quick check before a push is `baseline lint .`, which runs shellcheck, ruff, the baseline's secret scan and size check, and its test searches.
+Ruff comes from the machine flake's pinned nixpkgs, so the quick check needs Nix.
+It refuses any finding not listed in `.baseline-lint-known`.
+The no-mistakes gate runs it as its lint and `./scripts/check.sh` as its tests, and never commits fixes.
+The whole suite takes about 30 seconds, so every push runs all of it, and there is no separate nightly run.
 
 The size check (`scripts/size-check.py`, standard-library Python) fails when a
 code file passes 1,000 lines. A file over the limit can stay only when it is
