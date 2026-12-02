@@ -5,9 +5,12 @@
                                    (default: the repository)
 Exit codes: 0 ok, 1 a new or grown file over the limit, 2 a usage error.
 
-This is a standard-library copy of the baseline program's size command, so the
-gate needs no program installed. Keep its code-file rules, list format and
-messages the same as baseline's, so the program and this copy agree on one list.
+This is a standard-library copy of the baseline program's size command, so
+./scripts/check.sh runs without the baseline program, on Linux too. The gate's
+lint runs baseline's own size check. Both read one list, which baseline writes
+with every file over its 900-line warning line; this copy fails only a file over
+1,000 lines that is new to the list or grew. Keep its code-file rules and list
+format the same as baseline's.
 """
 import subprocess
 import sys

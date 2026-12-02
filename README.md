@@ -147,11 +147,11 @@ It refuses any finding not listed in `.baseline-lint-known`.
 The no-mistakes gate runs it as its lint and `./scripts/check.sh` as its tests, and never commits fixes.
 The whole suite takes about 30 seconds, so every push runs all of it, and there is no separate nightly run.
 
-The size check (`scripts/size-check.py`, standard-library Python) fails when a
-code file passes 1,000 lines. A file over the limit can stay only when it is
-listed in `.baseline-long-files` (path, tab, line count), and then it may shrink
-but never grow. Code files are known by their extension (`.sh`, `.nix`, `.py`
-and other languages), so documents and lock files never count.
+The size check fails when a code file passes 1,000 lines and warns from 900.
+`.baseline-long-files` (path, tab, line count) lists the files over the 900-line warning line when it was written.
+A listed file may shrink but never grow, and only a listed file may stay over 1,000 lines.
+`scripts/size-check.py`, a standard-library copy of baseline's size check, reads the same list, so `./scripts/check.sh` runs without the baseline program.
+Code files are known by their extension (`.sh`, `.nix`, `.py` and other languages), so documents and lock files never count.
 
 What the checks cannot prove (they run on Linux with stand-ins for macOS
 commands): that headless, Xcode, Homebrew, launchd and `systemsetup` behave on
