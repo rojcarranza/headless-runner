@@ -24,10 +24,10 @@ chrome-devtools-axi and its engine stay at the versions the dotfiles pin on
 the person's own Mac.
 Claude Code is left unpinned: Anthropic's native build keeps itself up to date.
 So is the Infisical CLI, which comes from Infisical's own Homebrew tap
-(nixpkgs trails its releases), and Node.js, from Homebrew because the
-no-mistakes gate's background service keeps its own PATH, which lists
-Homebrew's folder but not the Nix system's; a Mac keeps the version it first
-installed.
+(nixpkgs trails its releases), and Node.js, from Homebrew because Homebrew's
+folder, unlike the Nix system's, stays on the fallback PATH the no-mistakes
+gate uses when it cannot read the login shell; a Mac keeps the version it
+first installed.
 
 ## Run it
 

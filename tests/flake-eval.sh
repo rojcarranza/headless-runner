@@ -7,8 +7,8 @@
 # Homebrew's folder, after the Nix tools.
 # Intent (the captain): a work computer gets chrome-devtools-axi from the
 # machine flake, so every shell finds it in the Nix system's folder.
-# Intent (the captain): a work computer gets Node.js with npx from Homebrew,
-# whose folder the no-mistakes gate daemon's own PATH lists.
+# Intent (the captain): a work computer gets Node.js with npx, so a project's
+# gate can run its npx lint step. The machine stage installs it from Homebrew.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"
