@@ -95,6 +95,7 @@ check "iPad Pro 11-inch (M5) simulator" bash -c "xcrun simctl list devices avail
 check "Rancher Desktop is installed" test -d "${HR_RANCHER_APP:-/Applications/Rancher Desktop.app}"
 for t in git gh gh-axi python3 no-mistakes; do check "$t is present" command -v "$t"; done
 check "infisical runs by name in a fresh login shell" runs_in_login_shell infisical --version
+check "npx runs by name in a fresh login shell (projects' gates lint with it)" runs_in_login_shell npx --version
 check "chrome-devtools-axi runs by name in a fresh login shell" runs_in_login_shell chrome-devtools-axi --version
 check "Google Chrome is installed (chrome-devtools-axi drives it)" test -d "${HR_CHROME_APP:-/Applications/Google Chrome.app}"
 check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude" --version

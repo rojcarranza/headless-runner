@@ -21,7 +21,7 @@ HEADLESS_REF="$(jq -r '.nodes.headless.locked.rev' "$HR_ROOT/machine/flake.lock"
 H="$(clone_repo kunchenguid/headless "$HEADLESS_REF")"
 S="$H/skills/headless/scripts/mac"
 
-# Homebrew holds Rancher Desktop, mas and infisical. The installer needs sudo once.
+# Homebrew holds Rancher Desktop, mas, infisical and node. The installer needs sudo once.
 if [ ! -x /opt/homebrew/bin/brew ]; then
   say "installing Homebrew"
   printf '%s\n' "$HR_PASSWORD" | sudo -S -p '' -v

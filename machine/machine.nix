@@ -34,6 +34,11 @@ in
   # mas installs Xcode from the App Store. infisical is the secrets command
   # (infisical login, PraiseLineup's release upload and nightly); Infisical's own
   # tap ships each release as it lands, while nixpkgs trails it.
+  # node gives node, npm and npx, which projects' gates run (npx --yes
+  # @biomejs/biome@... lint). It comes from Homebrew, not the Nix system:
+  # no-mistakes runs gate steps with the login shell's PATH, but when it cannot
+  # read that shell it falls back to its launch agent's fixed PATH, which lists
+  # /opt/homebrew/bin and not /run/current-system/sw/bin.
   homebrew = {
     enable = true;
     onActivation = {
@@ -45,13 +50,14 @@ in
     brews = [
       "mas"
       "infisical/get-cli/infisical"
+      "node"
     ];
     casks = [ "rancher" ];
   };
 
   # nix-darwin's /etc/zprofile leaves out macOS's path_helper, the only thing
-  # that read /etc/paths.d/homebrew, so without this line brew, mas and infisical
-  # are "command not found" in Terminal and over SSH. Last, so the nix tools
+  # that read /etc/paths.d/homebrew, so without this line brew, mas, infisical
+  # and node are "command not found" in Terminal and over SSH. Last, so the nix tools
   # above (git, python3) still come before Homebrew's copies.
   environment.systemPath = lib.mkAfter [ "${config.homebrew.prefix}/bin" ];
 
