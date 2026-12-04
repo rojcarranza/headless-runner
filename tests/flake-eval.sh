@@ -7,6 +7,8 @@
 # Homebrew's folder, after the Nix tools.
 # Intent (the captain): a work computer gets chrome-devtools-axi from the
 # machine flake, so every shell finds it in the Nix system's folder.
+# Intent (the captain): a work computer gets Node.js with npx from Homebrew,
+# whose folder the no-mistakes gate daemon's own PATH lists.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"
@@ -32,6 +34,7 @@ assert_eq "$(jq -r '.tools | index("chrome-devtools-axi") != null' <<< "$cfg")" 
 assert_contains "$brewfile" 'tap "infisical/get-cli"' "the Brewfile taps Infisical's own tap"
 # Homebrew 6 and later load a non-official tap's formula only when it is trusted.
 assert_contains "$brewfile" 'brew "infisical/get-cli/infisical", trusted: true' "and installs its infisical formula, trusted"
+assert_contains "$brewfile" 'brew "node"' "the Brewfile installs Node.js (node, npm, npx)"
 assert_eq "${path##*:}" /opt/homebrew/bin "Homebrew's folder ends every shell's PATH"
 assert_contains ":$path:" ":/run/current-system/sw/bin:" "the Nix system's tools stay on that PATH, so they come before Homebrew's"
 done_tests

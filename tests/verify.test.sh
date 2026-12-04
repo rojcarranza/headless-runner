@@ -7,6 +7,8 @@
 # captain): verify.sh also checks claude --version in a non-interactive SSH command.
 # Intent (the captain): a work computer runs chrome-devtools-axi by name in every
 # shell, and it works there, which needs Google Chrome.
+# Intent (the captain): a work computer has Node.js with npx, so a project's
+# gate can run its npx lint step there.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 export HOME="$T/home" HR_NAME=builder DEV_HOME="$T/home/Dev/github.com"
@@ -44,7 +46,7 @@ export HR_RANCHER_APP="$T/rancher" HR_CHROME_APP="$T/chrome"
 mkdir -p "$T/chrome"
 # Claude Code as the claude-code stage leaves it, and SSH commands run as sshd runs them.
 install_claude_native "$HOME" 2.1.330
-# infisical as Homebrew links it, printing what 0.45.15 prints, and
+# infisical and npx as Homebrew links them, printing what 0.45.15 and npm 11.6.2 print, and
 # chrome-devtools-axi as the Nix system links it, printing what 0.1.46 prints.
 # A shell's PATH comes from nix-darwin's /etc/zshenv, which lists the Nix
 # system's folder first and Homebrew's folder last; the first ~/.zshenv line
@@ -53,7 +55,8 @@ install_claude_native "$HOME" 2.1.330
 mkdir -p "$T/homebrew/bin" "$T/system/bin"
 printf '#!/bin/sh\necho "infisical version 0.45.15"\n' > "$T/homebrew/bin/infisical"
 printf '#!/bin/sh\necho "0.1.46"\n' > "$T/system/bin/chrome-devtools-axi"
-chmod +x "$T/homebrew/bin/infisical" "$T/system/bin/chrome-devtools-axi"
+printf '#!/bin/sh\necho "11.6.2"\n' > "$T/homebrew/bin/npx"
+chmod +x "$T/homebrew/bin/infisical" "$T/homebrew/bin/npx" "$T/system/bin/chrome-devtools-axi"
 write_zshenv() {
   if [ "${1-1}" = 1 ]; then echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin:$T/homebrew/bin"; else echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin"; fi > "$HOME/.zshenv"
   printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshenv"
@@ -169,6 +172,16 @@ out="$(PATH="$T/bin:$T/homebrew/bin:$PATH" "$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "infisical installed but off a login shell's PATH fails the run"
 assert_contains "$out" "FAIL  infisical runs by name in a fresh login shell" "and names the line"
 write_zshenv
+
+# On a work computer, a gate's lint step "npx --yes @biomejs/biome@... lint"
+# stopped with "npx: command not found" because Node.js was not installed.
+assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    npx runs by name in a fresh login shell" "npx in Homebrew's folder passes its line"
+# A Mac whose machine stage ran before node was added to its Homebrew list.
+mv "$T/homebrew/bin/npx" "$T/npx"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "no npx in a login shell fails the run"
+assert_contains "$out" "FAIL  npx runs by name in a fresh login shell (projects' gates lint with it)" "and names the line"
+mv "$T/npx" "$T/homebrew/bin/npx"
 
 assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    chrome-devtools-axi runs by name in a fresh login shell" "chrome-devtools-axi in the Nix system's folder passes its line"
 # A Mac whose system was built before chrome-devtools-axi was added. A check

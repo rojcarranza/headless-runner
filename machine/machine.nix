@@ -34,6 +34,10 @@ in
   # mas installs Xcode from the App Store. infisical is the secrets command
   # (infisical login, PraiseLineup's release upload and nightly); Infisical's own
   # tap ships each release as it lands, while nixpkgs trails it.
+  # node gives node, npm and npx, which projects' gates run (npx --yes
+  # @biomejs/biome@... lint). It comes from Homebrew, not the Nix system: the
+  # no-mistakes daemon's launch agent carries its own fixed PATH, which lists
+  # /opt/homebrew/bin but not /run/current-system/sw/bin.
   homebrew = {
     enable = true;
     onActivation = {
@@ -45,6 +49,7 @@ in
     brews = [
       "mas"
       "infisical/get-cli/infisical"
+      "node"
     ];
     casks = [ "rancher" ];
   };
