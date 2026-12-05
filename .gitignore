@@ -3,3 +3,5 @@
 *.log
 known_hosts
 .env
+machines/*.json
+keys/*.pub
