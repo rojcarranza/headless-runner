@@ -126,9 +126,11 @@ checks need.
 - A change to `machine/`, such as a tool added (gh-axi, chrome-devtools-axi,
   infisical, node) or a version moved, reaches a Mac with `git pull` in its clone, then `bash setup.sh`.
   The `machine` stage keeps a copy of the `machine/` it applied, in `~/.headless-runner/config/<name>/`, and its done marker names the checkout it ran from.
-  When this checkout's `machine/` differs from that copy, `setup.sh` names the changed files and runs the stage again.
-  From any other copy, such as the first download, it stops instead and says so, because that copy may be the older one: `bash setup.sh machine` applies the copy you are in.
-  A Mac whose `machine` stage ran before markers named their checkout is told the same, once: after `bash setup.sh machine`, later changes apply by themselves.
+  When this checkout's `machine/` differs from that copy and the stage last ran from this checkout, `setup.sh` names the changed files and runs the stage again.
+  When the stage last ran from another copy, `setup.sh` stops before asking for the password and says so, because this copy may be the older one: `bash setup.sh machine` applies the copy you are in.
+  On a Mac set up as above, the stage first ran from the download, before the `runner-up` stage made the clone, so the first `machine/` change pulled into the clone stops once this way.
+  So does the first one on a Mac whose `machine` stage ran before markers named their checkout.
+  After `bash setup.sh machine` in the clone, later changes apply by themselves.
 - A change to another stage that is already done reaches it with `git pull`, then that stage by name:
   `bash setup.sh STAGE`.
 - `machines/<name>.json` holds one computer's public settings (user, host name,
