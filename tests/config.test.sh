@@ -28,4 +28,23 @@ assemble_config "$T/cfg"
 for n in flake.nix machine.nix flake.lock settings.json headless.env; do [ -f "$T/cfg/$n" ] && pass "config has $n" || fail "config lacks $n"; done
 assert_contains "$(cat "$T/cfg/headless.env")" "ADDRESS=127.0.0.1" "the Mac reaches itself"
 assert_eq "$(grep -rl "$HR_PASSWORD" "$T/cfg" "$T/repo" 2> /dev/null | wc -l | tr -d ' ')" 0 "no file holds the password"
+
+# Intent (a filed defect): the machine stage run from a working copy without
+# machines/<name>.json, on a Mac whose machine stage had run, applied a new
+# file holding only the Mac's own key, so key-only SSH would turn the first
+# mate computer away. Such a checkout reapplies the settings this Mac has.
+mkdir -p "$HR_CONFIG" "$T/copy/machines" "$T/copy/keys"
+cp "$f" "$HR_CONFIG/settings.json"
+cp -r "$ROOT/machine" "$T/copy/machine"
+HR_ROOT="$T/copy"
+ensure_machine_file > /dev/null
+assert_eq "$(ls "$T/copy/machines")" "" "a checkout without the file on a set-up Mac makes none"
+assemble_config "$HR_CONFIG"
+assert_eq "$(cat "$HR_CONFIG/settings.json")" "$(cat "$f")" "and the settings this Mac has, first mate's key included, are applied again"
+# Intent (the README's undo): edit machines/<name>.json, then run the machine stage.
+HR_ROOT="$T/repo"
+jq '.autoLogin = false' "$f" > "$f.new" && mv "$f.new" "$f"
+ensure_machine_file > /dev/null
+assemble_config "$HR_CONFIG"
+assert_eq "$(jq -r .autoLogin "$HR_CONFIG/settings.json")" false "a checkout's own machines/<name>.json still wins over the settings this Mac has"
 done_tests

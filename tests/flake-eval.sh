@@ -12,7 +12,8 @@
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"
-export HR_NAME=buildbox
+# Its own state folder: ensure_machine_file reads the settings a Mac already has from there.
+export HR_NAME=buildbox HR_STATE="$T/state"
 . "$ROOT/lib/common.sh"
 . "$ROOT/lib/config.sh"
 make_key "$T/key"

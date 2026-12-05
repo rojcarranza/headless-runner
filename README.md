@@ -128,6 +128,9 @@ checks need.
   `bash setup.sh machine`.
 - `machines/<name>.json` holds one computer's public settings (user, host name,
   public SSH keys, auto sign-in). Edit it, then `bash setup.sh machine`.
+  The checkout that first runs the `machine` stage makes it, the `runner-up` stage copies it to the clone, and nothing commits it.
+  A checkout without it (a fresh download on a Mac already set up, or another working copy) reapplies the settings the `machine` stage last applied, `~/.headless-runner/config/<name>/settings.json`, instead of making a new file.
+  A new file would hold only this Mac's own key and that checkout's `keys/`, and key-only SSH would turn every other computer away.
 - Undo: turn off auto sign-in in `machines/<name>.json` (`"autoLogin": false`)
   and run `bash setup.sh machine`; stop runner-up with
   `launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.github.runner-up.plist`;

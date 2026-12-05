@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # config.sh - builds headless's config folder for this computer from the
-# repository's machine/ flake and machines/<name>.json. sourced after common.sh.
+# repository's machine/ flake and machines/<name>.json (or, in a checkout
+# without that file, the settings this Mac already has). sourced after common.sh.
 
 KEY_FILE="${KEY_FILE:-$HOME/.ssh/id_ed25519}"
 
@@ -8,9 +9,19 @@ KEY_FILE="${KEY_FILE:-$HOME/.ssh/id_ed25519}"
 # the host name, the public keys allowed in by SSH and the sign-in choice -
 # no secret. The keys are this user's own key (headless's scripts reach this Mac
 # at 127.0.0.1 with it) and every public key in keys/.
+# A checkout without the file on a Mac whose machine stage already ran (a fresh
+# download, another working copy) makes none: assemble_config reapplies the
+# settings this Mac has. A new file would hold only the keys that checkout's
+# keys/ happens to have, and key-only SSH would turn away every other computer.
+# Nor is the applied file copied here: a copy would go stale and, run again
+# later, undo newer settings applied from another checkout.
 ensure_machine_file() {
   local file="$HR_ROOT/machines/$HR_NAME.json" keys="" k
   [ ! -f "$file" ] || return 0
+  if [ -f "$HR_CONFIG/settings.json" ]; then
+    say "no machines/$HR_NAME.json here; reapplying the settings this Mac already has ($HR_CONFIG/settings.json). To change them, copy that file to machines/$HR_NAME.json, edit it and run the stage again"
+    return 0
+  fi
   [ -f "$KEY_FILE.pub" ] || die "no $KEY_FILE.pub; run the account stage first"
   for k in "$KEY_FILE.pub" "$HR_ROOT"/keys/*.pub; do
     [ -f "$k" ] || continue
@@ -28,11 +39,14 @@ ensure_machine_file() {
 # assemble_config DIR: flake, settings and how to reach this Mac. headless.env
 # only names where the password comes from: HR_PASSWORD in this run's memory.
 assemble_config() {
-  local dir="$1"
+  local dir="$1" settings="$HR_ROOT/machines/$HR_NAME.json"
+  [ -f "$settings" ] || settings="$HR_CONFIG/settings.json"
   mkdir -p "$dir"
   # Every .nix file, so a package file machine.nix adds is never left behind.
   cp "$HR_ROOT"/machine/*.nix "$HR_ROOT/machine/flake.lock" "$dir/"
-  cp "$HR_ROOT/machines/$HR_NAME.json" "$dir/settings.json"
+  # The stage assembles into $HR_CONFIG itself, where reapplied settings are
+  # already in place; cp refuses to copy a file onto itself.
+  [ "$settings" -ef "$dir/settings.json" ] || cp "$settings" "$dir/settings.json"
   cat > "$dir/headless.env" <<ENV
 # How headless reaches this Mac: itself, by SSH. No secret is stored here.
 ADDRESS=127.0.0.1
