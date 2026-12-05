@@ -52,10 +52,15 @@ open_page() {
   if command -v open > /dev/null 2>&1; then open "$1" || true; else say "open it in a browser: $1"; fi
 }
 
-# A stage marks itself done once it has checked its own result.
+# A stage marks itself done once it has checked its own result. The marker
+# holds the checkout that ran it: setup.sh reruns a done machine stage whose
+# machine/ changed only from that checkout.
 stage_done() { [ -f "$HR_STATE/done/$1" ]; }
-stage_mark() { mkdir -p "$HR_STATE/done"; : > "$HR_STATE/done/$1"; }
+stage_mark() { mkdir -p "$HR_STATE/done"; printf '%s\n' "$HR_ROOT" > "$HR_STATE/done/$1"; }
 stage_clear() { rm -f "$HR_STATE/done/$1"; }
+# stage_ran_from STAGE: the checkout that last ran STAGE; nothing for a marker
+# an earlier setup.sh wrote, which was an empty file.
+stage_ran_from() { cat "$HR_STATE/done/$1" 2> /dev/null || true; }
 
 # version_ge A B: true when version A is B or later.
 version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n 1)" = "$2" ]; }

@@ -58,6 +58,20 @@ TAILSCALE_LOGIN_SERVER=
 ENV
 }
 
+# machine_changes: the machine/ files that differ from the copies the machine
+# stage last applied, comma separated; nothing when this checkout's machine/ is
+# what the Mac runs. assemble_config keeps those copies in $HR_CONFIG, and
+# headless's apply leaves them as they were copied. A file dropped from
+# machine/ needs no check: it was built only while flake.nix or machine.nix
+# named it, and dropping it changed them.
+machine_changes() {
+  local f list=""
+  for f in "$HR_ROOT"/machine/*.nix "$HR_ROOT/machine/flake.lock"; do
+    cmp -s "$f" "$HR_CONFIG/${f##*/}" || list="$list${list:+, }${f##*/}"
+  done
+  printf '%s' "$list"
+}
+
 # Rancher Desktop shows a first-run window, and starts no Docker until a person
 # closes it, when it has no settings file and no deployment profile. A defaults
 # profile skips that window, so the nightly's local server can start Docker with

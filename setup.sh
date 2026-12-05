@@ -2,7 +2,8 @@
 # setup.sh - one command that turns this Mac into a work computer for
 # Infinitary tasks and iOS CI. Run it in Terminal as the admin user you made
 # in System Settings. It skips stages that are done and picks up where it
-# stopped when you run it again.
+# stopped when you run it again. A done machine stage runs again once machine/
+# changes in the checkout that ran it, as with a git pull.
 #
 #   bash setup.sh            run every stage that is not done yet
 #   bash setup.sh STAGE         run one stage again (account, machine,
@@ -14,6 +15,8 @@
 # The password is asked once, hidden, and lives only in this run's memory.
 # shellcheck source=lib/common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+# shellcheck source=lib/config.sh
+. "$HR_ROOT/lib/config.sh"
 
 STAGES=(account machine claude-code xcode runner-up github projects restart)
 # Only these stages use the password; the others (claude-code, runner-up,
@@ -21,7 +24,7 @@ STAGES=(account machine claude-code xcode runner-up github projects restart)
 # and the nightly.
 PASSWORD_STAGES=" account machine xcode restart "
 
-usage() { sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 run_stage() {
   local s="$1"
@@ -41,7 +44,13 @@ for a in "$@"; do
     -h | --help) usage; exit 0 ;;
     --list)
       for s in "${STAGES[@]}"; do
-        if stage_done "$s"; then echo "done   $s"; else echo "todo   $s"; fi
+        if ! stage_done "$s"; then
+          echo "todo   $s"
+        elif [ "$s" = machine ] && changed="$(machine_changes)" && [ -n "$changed" ]; then
+          echo "redo   $s (machine/ here differs from what it applied: $changed)"
+        else
+          echo "done   $s"
+        fi
       done
       exit 0 ;;
     --no-restart) restart=0 ;;
@@ -53,6 +62,20 @@ require_apple_silicon_mac
 if [ -n "$want" ]; then
   printf '%s\n' "${STAGES[@]}" | grep -qx "$want" || die "unknown stage '$want'; stages are: ${STAGES[*]}"
   stage_clear "$want"
+elif stage_done machine && changed="$(machine_changes)" && [ -n "$changed" ]; then
+  # From the checkout that last ran the stage, a changed machine/ is a git pull
+  # or an edit made there, so the stage runs again. From another copy, such as
+  # the first download, or after a run whose marker names no checkout, this
+  # copy may be the older one and running the stage would put its older system
+  # back, so the person chooses. Both happen before the password is asked.
+  from="$(stage_ran_from machine)"
+  if [ -z "$from" ]; then
+    die "machine/ here differs from what the machine stage last applied on this Mac ($changed). Run bash setup.sh machine to apply it"
+  elif ! [ "$from" -ef "$HR_ROOT" ]; then
+    die "machine/ here differs from what the machine stage last applied on this Mac ($changed), and that run was from another copy: $from. Run bash setup.sh machine to apply this copy's machine/, or bash setup.sh from that copy to keep what the Mac has"
+  fi
+  say "machine/ changed since the machine stage last ran ($changed); running it again"
+  stage_clear machine
 fi
 need_password
 
