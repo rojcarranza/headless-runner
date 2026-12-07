@@ -4,10 +4,20 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
-# Stand-ins go in $T/bin. lib/common.sh puts this folder first in place of the
-# Mac's Nix and Homebrew tool folders, which hold the real gh, runner-up and
-# tailscale on a Mac these scripts set up.
-export HR_TOOL_PATH="$T/bin"
+# Stand-ins go in $T/bin. A test's PATH is that folder and $T/tools, links to
+# the real programs the tests run on purpose, and nothing else this computer
+# has: on a Mac these scripts set up, its PATH holds the real gh, runner-up,
+# no-mistakes and claude, and macOS's own folders hold launchctl and open. A
+# program with no stand-in is then "command not found" on every computer, the
+# Linux gate's included, never the real one. A test that runs another real
+# program on purpose adds it to this list. lib/common.sh puts HR_TOOL_PATH
+# first in place of the Mac's Nix and Homebrew tool folders.
+mkdir -p "$T/bin" "$T/tools"
+for t in awk basename bash cat chmod cmp cp cut dirname env git grep head id jq ln ls mkdir mktemp mv \
+  nix python3 rm rmdir sed seq sh shellcheck sleep sort ssh-keygen tail tar touch tr wc zsh; do
+  p="$(type -P "$t")" && ln -s "$p" "$T/tools/$t"
+done
+export PATH="$T/bin:$T/tools" HR_TOOL_PATH="$T/bin"
 FAILED=0
 pass() { echo "  ok   $1"; }
 fail() { echo "  FAIL $1" >&2; FAILED=1; }
@@ -28,7 +38,10 @@ install_claude_native() {
 }
 # stand_in_ssh BIN: ssh as this Mac's sshd answers a command. The user's zsh
 # (a real one) runs it non-interactively with sshd's short PATH, so it reads
-# ~/.zshenv and no other profile. Fails the test when this computer has no zsh.
+# /etc/zshenv and ~/.zshenv and no other profile. /etc/zshenv is this
+# computer's own, and on a set-up Mac it puts the real tools' folders on PATH,
+# so a command a test runs there must be found first in a folder the test's
+# ~/.zshenv puts on PATH. Fails the test when this computer has no zsh.
 stand_in_ssh() {
   local zsh
   zsh="$(command -v zsh)" || { fail "zsh is needed: SSH commands on a Mac run in it"; return 1; }

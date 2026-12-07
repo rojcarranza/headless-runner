@@ -51,7 +51,9 @@ install_claude_native "$HOME" 2.1.330
 # A shell's PATH comes from nix-darwin's /etc/zshenv, which lists the Nix
 # system's folder first and Homebrew's folder last; the first ~/.zshenv line
 # stands in for it, so this computer's own /etc/zshenv cannot decide the
-# result. write_zshenv 0: a Mac whose shells lack Homebrew's folder.
+# result, nor start the real tools a set-up Mac has. Every run keeps that line.
+# write_zshenv 0: a Mac whose shells lack Homebrew's folder. write_zshenv 1 0:
+# a Mac without the claude-code stage's line.
 mkdir -p "$T/homebrew/bin" "$T/system/bin"
 printf '#!/bin/sh\necho "infisical version 0.45.15"\n' > "$T/homebrew/bin/infisical"
 printf '#!/bin/sh\necho "0.1.46"\n' > "$T/system/bin/chrome-devtools-axi"
@@ -59,7 +61,7 @@ printf '#!/bin/sh\necho "11.6.2"\n' > "$T/homebrew/bin/npx"
 chmod +x "$T/homebrew/bin/infisical" "$T/homebrew/bin/npx" "$T/system/bin/chrome-devtools-axi"
 write_zshenv() {
   if [ "${1-1}" = 1 ]; then echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin:$T/homebrew/bin"; else echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin"; fi > "$HOME/.zshenv"
-  printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshenv"
+  [ "${2-1}" = 0 ] || printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshenv"
 }
 write_zshenv
 HR_ZSH="$(command -v zsh)"; export HR_ZSH
@@ -121,11 +123,11 @@ assert_eq "$rc" 1 "a Mac that sleeps when the lid closes fails the run"
 assert_contains "$out" "FAIL  awake with the lid closed" "and names the line"
 
 # claude found only by its full path is what stopped Infinitary from finding it.
-mv "$HOME/.zshenv" "$T/zshenv"
+write_zshenv 1 0
 out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "claude that SSH commands cannot run by name fails the run"
 assert_contains "$out" "FAIL  claude runs by name in a non-interactive SSH command" "and names the line"
-mv "$T/zshenv" "$HOME/.zshenv"
+write_zshenv
 mv "$HOME/.local" "$T/local"
 assert_contains "$("$ROOT/verify.sh" 2>&1)" "FAIL  Claude Code is installed at ~/.local/bin/claude" "no Claude Code fails its line"
 mv "$T/local" "$HOME/.local"

@@ -35,6 +35,14 @@ The README explains how a person runs them; this file says how to change them.
   flake evaluating for `aarch64-darwin`. It runs on Linux (with zsh). What only
   a run on a real Mac proves is listed in the README under "What the checks
   cannot prove".
+- A script test runs only its stand-ins (in `$T/bin`) and the real tools
+  `tests/lib.sh` lists, never the rest of the computer's PATH, where a set-up
+  Mac has the real gh, runner-up and no-mistakes.
+  A program a script calls gets a stand-in in its test; add a tool to that list
+  only when a test runs the real one on purpose.
+  A zsh a test starts the way sshd or Terminal does still reads the computer's
+  `/etc/zshenv`, so a command that shell runs must be found first in a folder
+  the test's `~/.zshenv` puts on PATH.
 - The gate runs the quick check as its lint and `./scripts/check.sh` as its tests.
 - Pull requests go through the no-mistakes gate, like the rest of this setup.
 <!-- baseline:start v2 - kept current by baseline -->
