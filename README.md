@@ -155,7 +155,6 @@ minutes.
 
 A script test sees only its stand-ins and the few real tools `tests/lib.sh` lists, never the rest of the computer's PATH.
 On a Mac these scripts set up, it therefore starts no real `gh`, `runner-up` or `no-mistakes`, and a missing stand-in fails the same way there as on Linux.
-A shell a test starts the way sshd or Terminal does still reads the computer's `/etc/zshenv`, so the test's own `~/.zshenv` sets that shell's PATH.
 
 The project follows the owner's baseline setup (`.baseline/profile.json`).
 The quick check before a push is `baseline lint .`, which runs shellcheck, ruff, the baseline's secret scan and size check, and its test searches.
