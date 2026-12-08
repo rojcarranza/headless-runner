@@ -9,6 +9,10 @@
 # shell, and it works there, which needs Google Chrome.
 # Intent (the captain): a work computer has Node.js with npx, so a project's
 # gate can run its npx lint step there.
+# Intent (a filed defect: PraiseLineup's nightly archive stage failed on a
+# runner Mac with no Infisical sign-in; the captain chose a login of the
+# nightly's own): verify.sh checks that login is kept as the archive stage reads
+# it, mode 600, and that Infisical accepts it, with Infisical's reason when not.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 export HOME="$T/home" HR_NAME=builder DEV_HOME="$T/home/Dev/github.com"
@@ -55,10 +59,20 @@ install_claude_native "$HOME" 2.1.330
 # write_zshenv 0: a Mac whose shells lack Homebrew's folder. write_zshenv 1 0:
 # a Mac without the claude-code stage's line.
 mkdir -p "$T/homebrew/bin" "$T/system/bin"
-printf '#!/bin/sh\necho "infisical version 0.45.15"\n' > "$T/homebrew/bin/infisical"
+# The nightly's login, with a client id and secret shaped as Infisical makes
+# them, made up for this test, and an Infisical that accepts only them.
+ID=59aaeb64-a218-419c-abf7-1b2074bf15a6
+SECRET=8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d # baseline:allow-secret: a fixture client secret, never a real one
+stand_in_infisical "$T/homebrew/bin" "$ID" "$SECRET"
+export HR_NIGHTLY_LOGIN="$HOME/Library/Application Support/PraiseLineup/nightly/infisical-identity"
+mkdir -p "$(dirname "$HR_NIGHTLY_LOGIN")"
+printf 'INFISICAL_UNIVERSAL_AUTH_CLIENT_ID=%s\nINFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET=%s\n' "$ID" "$SECRET" > "$HR_NIGHTLY_LOGIN"
+chmod 600 "$HR_NIGHTLY_LOGIN"
+# verify.sh's own PATH lists Homebrew's folder, as lib/common.sh's does on a Mac.
+export HR_TOOL_PATH="$T/bin:$T/homebrew/bin"
 printf '#!/bin/sh\necho "0.1.46"\n' > "$T/system/bin/chrome-devtools-axi"
 printf '#!/bin/sh\necho "11.6.2"\n' > "$T/homebrew/bin/npx"
-chmod +x "$T/homebrew/bin/infisical" "$T/homebrew/bin/npx" "$T/system/bin/chrome-devtools-axi"
+chmod +x "$T/homebrew/bin/npx" "$T/system/bin/chrome-devtools-axi"
 write_zshenv() {
   if [ "${1-1}" = 1 ]; then echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin:$T/homebrew/bin"; else echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin"; fi > "$HOME/.zshenv"
   [ "${2-1}" = 0 ] || printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshenv"
@@ -199,4 +213,28 @@ out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "a Mac without Google Chrome fails the run"
 assert_contains "$out" "FAIL  Google Chrome is installed (chrome-devtools-axi drives it)" "and names the line"
 mkdir "$T/chrome"
+
+: > "$T/infisical-args"
+out="$("$ROOT/verify.sh" 2>&1)"
+assert_contains "$out" "ok    the PraiseLineup nightly's own Infisical login is in $HR_NIGHTLY_LOGIN, mode 600" "a kept login passes its line"
+assert_contains "$out" "ok    Infisical accepts the PraiseLineup nightly's own login" "and Infisical accepting it passes its line"
+assert_not_contains "$out" "$SECRET" "verify.sh never shows the client secret"
+assert_not_contains "$(cat "$T/infisical-args")" "$SECRET" "nor puts it on infisical's command line"
+chmod 644 "$HR_NIGHTLY_LOGIN"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a login others can read fails the run"
+assert_contains "$out" "FAIL  the PraiseLineup nightly's own Infisical login is in $HR_NIGHTLY_LOGIN, mode 600" "and names the line"
+assert_eq "$(mode_of "$HR_NIGHTLY_LOGIN")" "-rw-r--r--" "and verify.sh leaves the file as it found it"
+chmod 600 "$HR_NIGHTLY_LOGIN"; cp "$HR_NIGHTLY_LOGIN" "$T/login"
+# Its client secret deleted in Infisical.
+printf 'INFISICAL_UNIVERSAL_AUTH_CLIENT_ID=%s\nINFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET=%s\n' "$ID" 0000000000000000000000000000000000000000000000000000000000000000 > "$HR_NIGHTLY_LOGIN"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a login Infisical refuses fails the run"
+assert_contains "$out" "FAIL  Infisical accepts the PraiseLineup nightly's own login (Infisical said: Invalid credentials)" "and the line gives Infisical's reason"
+rm "$HR_NIGHTLY_LOGIN"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac without the login fails the run"
+assert_contains "$out" "FAIL  the PraiseLineup nightly's own Infisical login is in" "on the file's line"
+assert_contains "$out" "FAIL  Infisical accepts the PraiseLineup nightly's own login (there is none: run bash setup.sh projects)" "and on Infisical's, which names the stage that gives it"
+mv "$T/login" "$HR_NIGHTLY_LOGIN"
 done_tests

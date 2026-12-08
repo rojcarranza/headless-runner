@@ -9,6 +9,8 @@
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 # shellcheck source=lib/clone.sh
 . "$HR_ROOT/lib/clone.sh"
+# shellcheck source=lib/infisical.sh
+. "$HR_ROOT/lib/infisical.sh"
 set +e
 
 mode="${1-}"
@@ -64,6 +66,25 @@ runs_in_login_shell() {
   env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "${HR_ZSH:-/bin/zsh}" -lc "$*"
 }
 
+# The PraiseLineup nightly's own Infisical login, as its archive stage reads it:
+# both values there, and the file readable by this user alone.
+nightly_login_kept() {
+  [ -f "$NIGHTLY_LOGIN" ] && [[ "$(ls -ln "$NIGHTLY_LOGIN")" == -rw-------* ]] \
+    && [ -n "$(login_value "$NIGHTLY_LOGIN" "$LOGIN_ID")" ] && [ -n "$(login_value "$NIGHTLY_LOGIN" "$LOGIN_SECRET")" ]
+}
+# Infisical trades it for a token, as it does at the start of the nightly's
+# archive stage; a refusal's line ends with Infisical's reason.
+nightly_login_check() {
+  local d="Infisical accepts the PraiseLineup nightly's own login"
+  if [ ! -f "$NIGHTLY_LOGIN" ]; then
+    bad "$d (there is none: run bash setup.sh projects)"
+  elif infisical_accepts "$(login_value "$NIGHTLY_LOGIN" "$LOGIN_ID")" "$(login_value "$NIGHTLY_LOGIN" "$LOGIN_SECRET")"; then
+    ok "$d"
+  else
+    bad "$d (Infisical said: $INFISICAL_SAID)"
+  fi
+}
+
 # Tailscale SSH answers port 22 itself and, in check mode, asks the person for a
 # browser approval every 12 hours; macOS's own sshd takes the first mate's key.
 tailscale_ssh_off() {
@@ -95,6 +116,8 @@ check "iPad Pro 11-inch (M5) simulator" bash -c "xcrun simctl list devices avail
 check "Rancher Desktop is installed" test -d "${HR_RANCHER_APP:-/Applications/Rancher Desktop.app}"
 for t in git gh gh-axi python3 no-mistakes; do check "$t is present" command -v "$t"; done
 check "infisical runs by name in a fresh login shell" runs_in_login_shell infisical --version
+check "the PraiseLineup nightly's own Infisical login is in $NIGHTLY_LOGIN, mode 600" nightly_login_kept
+nightly_login_check
 check "npx runs by name in a fresh login shell (projects' gates lint with it)" runs_in_login_shell npx --version
 check "chrome-devtools-axi runs by name in a fresh login shell" runs_in_login_shell chrome-devtools-axi --version
 check "Google Chrome is installed (chrome-devtools-axi drives it)" test -d "${HR_CHROME_APP:-/Applications/Google Chrome.app}"

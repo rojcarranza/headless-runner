@@ -13,6 +13,10 @@ The README explains how a person runs them; this file says how to change them.
 - No secret in any file: no password, token or private key. `setup.sh` asks the
   password once and keeps it in `HR_PASSWORD` in memory; headless reads it
   through its `cmd:` store. Sign-ins stay the person's steps.
+  The one secret the scripts write is outside this repository: the PraiseLineup
+  nightly's own Infisical login, which the person pastes in the `projects` stage
+  and `lib/infisical.sh` keeps where PraiseLineup reads it, mode 600.
+  A value of it never goes on a command line or into output.
 - Xcode's version is pinned in `pins.env`. headless, runner-up, no-mistakes, gh-axi
   and chrome-devtools-axi are pinned in `machine/flake.nix` and
   `machine/flake.lock`; change both together (the machine stage runs headless's

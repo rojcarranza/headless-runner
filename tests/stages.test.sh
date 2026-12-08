@@ -6,7 +6,9 @@
 # filed defect: a rerun of the projects stage tried an old clone's scripts): a
 # rerun brings each clone on a clean main up to date with GitHub first. Intent
 # (the captain): the claude-code stage installs Claude Code, and claude then
-# answers by name in a non-interactive SSH command.
+# answers by name in a non-interactive SSH command. Intent (a filed defect:
+# PraiseLineup's nightly archive stage failed on a runner Mac with no Infisical
+# sign-in): the trial nightly reads the nightly's own login from its folder.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 export HOME="$T/home" HR_NAME=builder DEV_HOME="$T/home/Dev/github.com" HR_STATE="$T/state" LOG="$T/log"
@@ -31,6 +33,8 @@ publish() {
     done
     echo 'grep -q "^no-mistakes init" "$LOG" || { echo "No no-mistakes remote here." >&2; exit 1; }' >> "$w/scripts/install-gate-guard.sh"
     echo '[ -n "${NO_RESULT-}" ] || { mkdir -p "$PL_NIGHTLY_HOME/latest"; echo "passed 0123abc" > "$PL_NIGHTLY_HOME/latest/result"; }' >> "$w/ios/Tools/nightly_ui_tests.sh"
+    # Its archive stage reads the login from the nightly folder it was given.
+    echo 'cmp -s "$PL_NIGHTLY_HOME/infisical-identity" "$HR_NIGHTLY_LOGIN" && echo "the trial nightly has the login" >> "$LOG"' >> "$w/ios/Tools/nightly_ui_tests.sh"
   else
     echo "$2" > "$w/VERSION"
   fi
@@ -42,11 +46,20 @@ publish() {
 for r in praiselineup praiselineup-backend dotfiles; do publish "$r" v1; done
 : > "$LOG"
 stub no-mistakes 'echo "no-mistakes $*" >> "$LOG"'
+# The nightly's own Infisical login, kept as the projects stage writes it, and
+# an Infisical that accepts it (values made up for this test).
+export HR_NIGHTLY_LOGIN="$HOME/Library/Application Support/PraiseLineup/nightly/infisical-identity"
+mkdir -p "$(dirname "$HR_NIGHTLY_LOGIN")"
+printf 'INFISICAL_UNIVERSAL_AUTH_CLIENT_ID=%s\nINFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET=%s\n' 59aaeb64-a218-419c-abf7-1b2074bf15a6 \
+  8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d > "$HR_NIGHTLY_LOGIN"
+chmod 600 "$HR_NIGHTLY_LOGIN"
+stand_in_infisical "$T/bin" 59aaeb64-a218-419c-abf7-1b2074bf15a6 8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d
 bash "$ROOT/projects/praiselineup.sh" > "$T/out" 2>&1; rc=$?
 assert_eq "$rc" 0 "a fresh PraiseLineup clone gets through the projects script"
 assert_eq "$(grep -n 'no-mistakes init\|install-gate-guard' "$LOG" | cut -d: -f1 | tr '\n' ' ')" "1 2 " "init runs before the gate guard"
 assert_contains "$(cat "$LOG")" "v1: ios/Tools/nightly_ui_tests.sh --no-post" "the trial nightly is the real one, with nothing posted"
 assert_contains "$(cat "$T/out")" "trial nightly passed" "and its latest/result is read"
+assert_contains "$(cat "$LOG")" "the trial nightly has the login" "the trial nightly's own folder holds the nightly's Infisical login"
 NO_RESULT=1 bash "$ROOT/projects/praiselineup.sh" > "$T/out" 2>&1 && fail "a nightly that wrote no result fails the stage" || pass "a nightly that wrote no result fails the stage"
 
 # --- projects, run again after GitHub's main moved on
