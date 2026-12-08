@@ -59,6 +59,7 @@ assert_eq "$rc" 0 "a fresh PraiseLineup clone gets through the projects script"
 assert_eq "$(grep -n 'no-mistakes init\|install-gate-guard' "$LOG" | cut -d: -f1 | tr '\n' ' ')" "1 2 " "init runs before the gate guard"
 assert_contains "$(cat "$LOG")" "v1: ios/Tools/nightly_ui_tests.sh --no-post" "the trial nightly is the real one, with nothing posted"
 assert_contains "$(cat "$T/out")" "trial nightly passed" "and its latest/result is read"
+assert_contains "$(cat "$T/out")" "Infisical accepts the PraiseLineup nightly's own login" "the stage checks the nightly's Infisical login with Infisical"
 assert_contains "$(cat "$LOG")" "the trial nightly has the login" "the trial nightly's own folder holds the nightly's Infisical login"
 NO_RESULT=1 bash "$ROOT/projects/praiselineup.sh" > "$T/out" 2>&1 && fail "a nightly that wrote no result fails the stage" || pass "a nightly that wrote no result fails the stage"
 
