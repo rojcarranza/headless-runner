@@ -25,6 +25,11 @@ assert_eq() { if [ "$1" = "$2" ]; then pass "$3"; else fail "$3 (got '$1', want 
 assert_contains() { if grep -qF -- "$2" <<< "$1"; then pass "$3"; else fail "$3 (no '$2' in: $1)"; fi; }
 assert_not_contains() { if grep -qF -- "$2" <<< "$1"; then fail "$3 ('$2' found)"; else pass "$3"; fi; }
 done_tests() { exit "$FAILED"; }
+# mode_of FILE: FILE's permissions as ls shows them, such as -rw-------; stat's
+# options differ between macOS and Linux. The tests name their own files, so
+# ls's output is safe to read.
+# shellcheck disable=SC2012
+mode_of() { ls -ln "$1" | cut -c1-10; }
 # make_key PATH: a real ed25519 key pair for fixtures; never reused elsewhere.
 make_key() { ssh-keygen -q -t ed25519 -N '' -C fixture -f "$1"; }
 # install_claude_native HOME VERSION: what Anthropic's native installer leaves,
@@ -52,6 +57,27 @@ shift
 exec env -i HOME="\$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$zsh" -c "\$*"
 EOF
   chmod +x "$1/ssh"
+}
+# stand_in_infisical BIN ID SECRET: infisical 0.45.15 as Infisical's EU cloud
+# answers `infisical login --method=universal-auth --plain --silent`: a token on
+# stdout for the machine identity ID with the client secret SECRET, read from
+# its environment and sent to https://eu.infisical.com; anything else gets the
+# refusal Infisical printed for a made-up identity on 8 December 2026. Each
+# command line it is given is added to $T/infisical-args.
+stand_in_infisical() {
+  cat > "$1/infisical" << EOF
+#!/bin/sh
+printf '%s\n' "\$*" >> "$T/infisical-args"
+[ "\$1" = --version ] && { echo "infisical version 0.45.15"; exit 0; }
+if [ "\$*" = "login --method=universal-auth --plain --silent" ] && [ "\${INFISICAL_DOMAIN-}" = https://eu.infisical.com ] \\
+  && [ "\${INFISICAL_UNIVERSAL_AUTH_CLIENT_ID-}" = "$2" ] && [ "\${INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET-}" = "$3" ]; then
+  echo fixture-access-token; exit 0
+fi
+echo 'error: unable to authenticate with universal auth [err=APIError: CallUniversalAuthLogin unsuccessful response [POST https://eu.infisical.com/api/v1/auth/universal-auth/login] [status-code=401] [reqId=req-eu-I3tqhWYGhG8ghC] [message="Invalid credentials"]].' >&2
+printf "\nCheck your credentials or verify you're using the correct domain. Current domain: %s\n" "\${INFISICAL_DOMAIN:-https://app.infisical.com/api}" >&2
+exit 1
+EOF
+  chmod +x "$1/infisical"
 }
 # stand_in_launchctl BIN: launchctl as macOS's launchd answers it for a login
 # agent. bootstrap gui/UID PLIST starts the plist's ProgramArguments after
