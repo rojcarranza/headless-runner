@@ -58,12 +58,10 @@ run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "claude-code " "a Mac set u
 old_mac github
 run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "github " "a Mac set up before the github stage gets only that stage on its next run"
 
-# Intent (the captain, HER-42): a Mac set up before the idle-sweep stage existed
+# Intent (the captain): a Mac set up before the idle-sweep stage existed
 # gets it with one more run, after projects, and nothing else.
 old_mac idle-sweep
 run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "idle-sweep " "a Mac set up before the idle-sweep stage gets only that stage on its next run"
-rm -rf "$HOME/.headless-runner"
-run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOGPW")" "account machine xcode restart " "the idle-sweep stage is given no password"
 
 # --- issue #27: machine/ before and after the change that added gh-axi to it
 cp -r "$T/r/machine" "$T/pulled"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2015,SC2016,SC2034 # pass/fail helpers never fail; stand-ins are single-quoted on purpose
-# Intent (the captain, HER-42): idle-sweep.sh closes an Infinitary window nobody
+# Intent (the captain): idle-sweep.sh closes an Infinitary window nobody
 # uses and stops Rancher Desktop's VM after 30 idle minutes, and never stops
 # the work (work run, work connect that share the app's identity) or a VM that
 # is in use. Databases left by killed runs do not keep the VM up and are never
@@ -8,8 +8,9 @@
 # list is the real one from the Air on 11 December 2026.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-export HOME="$T/home" HR_NAME=builder HR_STATE="$T/state" HR_RD_BIN="$T/rd" HR_TOOL_PATH="$T/bin" HR_KILL="$T/bin/kill"
-mkdir -p "$HOME" "$HR_RD_BIN" "$T/fixture"
+export HOME="$T/home" HR_NAME=builder HR_STATE="$T/state" HR_TOOL_PATH="$T/bin" HR_KILL="$T/bin/kill"
+RD="$HOME/.rd/bin"
+mkdir -p "$RD" "$T/fixture"
 APP="/Users/builder/Library/Application Support/infinitary/work/app/Infinitary.app/Contents/MacOS/Infinitary"
 RANCHER="/Applications/Rancher Desktop.app/Contents/MacOS/Rancher Desktop"
 PROCS="$T/fixture/procs" # one process per line: pid, tab, executable, tab, arguments
@@ -27,15 +28,14 @@ stub "$T/bin/kill" 'echo "$*" >> "'"$T"'/fixture/kill-log"'
 stub "$T/bin/date" 'echo "2026-12-11 23:40:00"'
 for never in osascript killall open pkill; do stub "$T/bin/$never" 'echo "$0 $*" >> "'"$T"'/fixture/never-log"'; done
 default_docker() {
-  stub "$HR_RD_BIN/docker" 'echo "$*" >> "'"$T"'/fixture/docker-log"
-  [ ! -f "'"$T"'/fixture/docker-down" ] || exit 1
+  stub "$RD/docker" 'echo "$*" >> "'"$T"'/fixture/docker-log"
   case "$1" in
-    info) echo "Server Version: 28.0.0" ;;
+    info) [ ! -f "'"$T"'/fixture/docker-down" ] || exit 1; echo "Server Version: 28.0.0" ;;
     ps) cat "'"$T"'/fixture/containers" ;;
     exec) case "$*" in *pg_stat_activity*) cat "'"$T"'/fixture/clients" ;; *) echo "unexpected: $*" >&2; exit 1 ;; esac ;;
   esac'
 }
-stub "$HR_RD_BIN/rdctl" 'echo "$*" >> "'"$T"'/fixture/rdctl-log"'
+stub "$RD/rdctl" 'echo "$*" >> "'"$T"'/fixture/rdctl-log"'
 
 # A Mac as the Air was on 11 December 2026: the window, the work's two processes,
 # a shell looking at the window's path, Rancher with its test Postgres.
@@ -45,7 +45,7 @@ reset() {
   printf '%s\t%s\t%s\n' \
     4831 "$APP" "$APP" \
     13009 "$APP" "$APP work run" \
-    48892 "$APP" "$APP work connect --from-home --home 4YWtoGxYoCqEfIV --device cd4fd921" \
+    48892 "$APP" "$APP work connect --from-home --home Q3mZ8vKd1RtLx0aBnW5yHcE7sUfJ2oPg --device 7c1e9a40-5b3d-4f26-8a17-d0e4b6f93c25" \
     50001 /usr/bin/tail "/usr/bin/tail -f $APP" \
     96705 "$RANCHER" "$RANCHER" > "$PROCS"
   echo builder > "$T/fixture/console"; echo 4000 > "$T/fixture/idle"
@@ -73,7 +73,7 @@ assert_not_contains "$(killed)" "50001" "nor a process that only has the window'
 assert_eq "$(cat "$T/fixture/never-log" 2> /dev/null)" "" "no quit by app name: osascript, killall, open and pkill are never run"
 reset; echo > "$T/fixture/console"; sweep > /dev/null
 assert_eq "$(killed)" "" "an unreadable screen owner closes nothing"
-reset; echo 4000 > "$T/fixture/idle"; rm "$T/fixture/idle"; sweep > /dev/null
+reset; rm "$T/fixture/idle"; sweep > /dev/null
 assert_eq "$(killed)" "" "an unreadable input time closes nothing"
 reset; printf '%s\t%s\t%s\n' 13009 "$APP" "$APP work run" 48892 "$APP" "$APP work connect" > "$PROCS"; echo guest > "$T/fixture/console"; sweep > /dev/null
 assert_eq "$(killed)" "" "with only the work running, there is no window and nothing is stopped"
@@ -111,7 +111,7 @@ assert_eq "$(shutdowns)" "" "a busy check in between restarts the count"
 sweep > /dev/null; assert_eq "$(shutdowns)" "shutdown " "three idle checks in a row after it stop the VM"
 # The re-check before the stop: a job started since the last reading.
 reset; echo 600 > "$T/fixture/idle"; sweep > /dev/null; sweep > /dev/null
-stub "$HR_RD_BIN/docker" 'echo "$*" >> "'"$T"'/fixture/docker-log"
+stub "$RD/docker" 'echo "$*" >> "'"$T"'/fixture/docker-log"
 case "$1" in info) echo ok ;; ps) cat "'"$T"'/fixture/containers" ;; exec) n="$(cat "'"$T"'/fixture/calls" 2> /dev/null || echo 0)"; echo $((n + 1)) > "'"$T"'/fixture/calls"; [ "$n" -ge 1 ] && echo 1 || echo 0 ;; esac'
 rm -f "$T/fixture/calls"; sweep > /dev/null
 assert_eq "$(shutdowns)" "" "a client that appears at the re-check keeps the VM up"
@@ -119,7 +119,7 @@ assert_eq "$(ls "$HR_STATE/idle-sweep" 2> /dev/null)" "" "and starts the count a
 
 # Leftover databases from killed runs do not keep it up and are never read or touched.
 reset; echo 600 > "$T/fixture/idle"
-stub "$HR_RD_BIN/docker" 'echo "$*" >> "'"$T"'/fixture/docker-log"
+stub "$RD/docker" 'echo "$*" >> "'"$T"'/fixture/docker-log"
 case "$1" in
   info) echo ok ;;
   ps) echo praiselineup-test-pg ;;
@@ -150,8 +150,11 @@ PLIST="$HOME/Library/LaunchAgents/com.headless-runner.idle-sweep.plist"
 assert_contains "$(cat "$PLIST")" "<key>StartInterval</key><integer>600</integer>" "the agent runs every 600 seconds"
 assert_contains "$(cat "$PLIST")" "<string>$CLONE/idle-sweep.sh</string>" "the agent runs the clone's idle-sweep.sh"
 assert_not_contains "$(cat "$PLIST")" "@" "no placeholder is left in the agent"
-assert_contains "$(cat "$T/fixture/launchctl-log")" "bootstrap gui/" "the agent is bootstrapped after a bootout"
+LC="$(cat "$T/fixture/launchctl-log")"
+assert_eq "$(grep -n "^bootout gui/" <<< "$LC" | cut -d: -f1)" 1 "the stage first boots out the agent a rerun leaves loaded"
+assert_eq "$(grep -n "^bootstrap gui/" <<< "$LC" | cut -d: -f1)" 2 "and only then bootstraps it"
 assert_eq "$(cat "$T/fixture/swept")" "swept" "and the stage runs the sweep once"
-rm "$CLONE/idle-sweep.sh"
+rm "$CLONE/idle-sweep.sh" "$PLIST"
 bash "$ROOT/stages/idle-sweep.sh" > /dev/null 2>&1 && fail "a Mac without the clone's idle-sweep.sh stops the stage" || pass "a Mac without the clone's idle-sweep.sh stops the stage"
+[ ! -e "$PLIST" ] && pass "and installs no agent" || fail "and installs no agent"
 done_tests

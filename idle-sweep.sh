@@ -15,11 +15,11 @@ set +e
 
 IDLE_STATE="$HR_STATE/idle-sweep"
 IDLE_COUNT="$IDLE_STATE/rancher-idle-count"
-WINDOW_IDLE_SECONDS="${HR_WINDOW_IDLE_SECONDS:-3600}"
-RANCHER_IDLE_CHECKS="${HR_RANCHER_IDLE_CHECKS:-3}"
+WINDOW_IDLE_SECONDS=3600
+RANCHER_IDLE_CHECKS=3
 # The tests name a kill that records, as a stand-in cannot replace the builtin.
 KILL="${HR_KILL:-kill}"
-RD_BIN="${HR_RD_BIN:-$HOME/.rd/bin}"
+RD_BIN="$HOME/.rd/bin"
 TEST_PG=praiselineup-test-pg
 
 log() { printf '%s idle-sweep: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
@@ -130,7 +130,7 @@ sweep_rancher() {
     return 0
   fi
   rm -f "$IDLE_COUNT"
-  if "$RD_BIN/rdctl" shutdown > /dev/null 2>&1; then
+  if bounded 120 "$RD_BIN/rdctl" shutdown > /dev/null; then
     log "stopped Rancher Desktop (rdctl shutdown): idle for $RANCHER_IDLE_CHECKS checks in a row"
   else
     log "rdctl shutdown failed"

@@ -242,7 +242,7 @@ assert_contains "$out" "FAIL  the PraiseLineup nightly's own Infisical login is 
 assert_contains "$out" "FAIL  Infisical accepts the PraiseLineup nightly's own login (there is none: run bash setup.sh projects)" "and on Infisical's, which names the stage that gives it"
 mv "$T/login" "$HR_NIGHTLY_LOGIN"
 
-# Intent (the captain, HER-42): verify.sh checks that the idle-sweep agent is
+# Intent (the captain): verify.sh checks that the idle-sweep agent is
 # loaded, and notes, never fails on, an open Infinitary window.
 out="$("$ROOT/verify.sh" 2>&1)"
 assert_contains "$out" "ok    idle-sweep login agent is loaded" "a loaded idle-sweep agent passes its line"
