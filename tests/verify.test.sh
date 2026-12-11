@@ -36,6 +36,10 @@ stub gh-axi '[ -n "${IN_SIGNED_IN_SESSION-}" ] && [ ! -e "'"$T"'/signed-out" ] &
 echo "error: \"gh: Requires authentication (HTTP 401)\""; echo "code: UNKNOWN"; exit 1'
 stub python3 'exit 0'; stub no-mistakes 'exit 0'
 stand_in_launchctl "$T/bin"
+# The idle-sweep agent: AGENT=none is a Mac where launchd does not know it.
+mv "$T/bin/launchctl" "$T/bin/launchctl-real"
+stub launchctl 'case "$*" in *com.headless-runner.idle-sweep*) [ "${AGENT-loaded}" = loaded ] || exit 113 ;; esac
+exec "$(dirname "$0")/launchctl-real" "$@"'
 # runner-up's real status lines; RESTING=1 rests the place and a job waits on the pool.
 stub runner-up 'echo "place host-1 on ${PLACE_MACHINE-builder} (host, 4 cores, 8192 MB) $([ "${RESTING-}" = 1 ] && echo "resting (agent unreachable since 2026-11-22T10:00:00Z)" || echo free)"
 echo "waiting rojcarranza/builder-app builder job-1 since 2026-11-22T10:00:00Z"'
@@ -237,4 +241,26 @@ assert_eq "$rc" 1 "a Mac without the login fails the run"
 assert_contains "$out" "FAIL  the PraiseLineup nightly's own Infisical login is in" "on the file's line"
 assert_contains "$out" "FAIL  Infisical accepts the PraiseLineup nightly's own login (there is none: run bash setup.sh projects)" "and on Infisical's, which names the stage that gives it"
 mv "$T/login" "$HR_NIGHTLY_LOGIN"
+
+# Intent (the captain, HER-42): verify.sh checks that the idle-sweep agent is
+# loaded, and notes, never fails on, an open Infinitary window.
+out="$("$ROOT/verify.sh" 2>&1)"
+assert_contains "$out" "ok    idle-sweep login agent is loaded" "a loaded idle-sweep agent passes its line"
+assert_not_contains "$out" "an Infinitary window is open" "and no window means no note"
+out="$(AGENT=none "$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "an idle-sweep agent launchd does not know fails the run"
+assert_contains "$out" "FAIL  idle-sweep login agent is loaded" "and names the line"
+# The real process list of a Mac with a window open: the window, and the work's two processes.
+APP="/Users/builder/Library/Application Support/infinitary/work/app/Infinitary.app/Contents/MacOS/Infinitary"
+stub pgrep 'echo 4831; echo 13009; echo 48892'
+stub ps "case \"\$*\" in
+  *'-p 4831'*comm=*) echo '$APP' ;;  *'-p 4831'*args=*) echo '$APP' ;;  *'-p 4831'*lstart=*) echo 'Sat Dec  5 09:38:55 2026' ;;
+  *'-p 13009'*comm=*) echo '$APP' ;; *'-p 13009'*args=*) echo '$APP work run' ;;
+  *'-p 48892'*comm=*) echo '$APP' ;; *'-p 48892'*args=*) echo '$APP work connect --from-home --home x' ;;
+esac"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 0 "an open window does not fail the run"
+assert_contains "$out" "note  an Infinitary window is open (pid 4831, since Sat Dec  5 09:38:55 2026)" "it is a note naming the window and when it started"
+assert_not_contains "$out" "pid 13009" "the work's own processes are not named"
+assert_not_contains "$out" "pid 48892" "none of them"
 done_tests
