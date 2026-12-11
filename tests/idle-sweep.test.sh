@@ -5,7 +5,7 @@
 # the work (work run, work connect that share the app's identity) or a VM that
 # is in use. Databases left by killed runs do not keep the VM up and are never
 # touched. Stand-ins print what macOS, Docker and rdctl print; the process
-# list is the real one from the Air on 11 December 2026.
+# list is taken from the Air's, with made-up ids.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 export HOME="$T/home" HR_NAME=builder HR_STATE="$T/state" HR_TOOL_PATH="$T/bin" HR_KILL="$T/bin/kill"
