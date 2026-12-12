@@ -7,6 +7,9 @@
 # Homebrew's folder, after the Nix tools.
 # Intent (the captain): a work computer gets chrome-devtools-axi from the
 # machine flake, so every shell finds it in the Nix system's folder.
+# Intent (the captain, filed task: lavish-axi on every work computer): a work
+# computer gets lavish-axi from the machine flake, beside gh-axi and
+# chrome-devtools-axi.
 # Intent (the captain): a work computer gets Node.js with npx, so a project's
 # gate can run its npx lint step. The machine stage installs it from Homebrew.
 # shellcheck source=tests/lib.sh
@@ -32,6 +35,8 @@ cfg="$(nix eval --json "path:$dir#darwinConfigurations.machine.config" \
     tools = map (p: p.pname or p.name) c.environment.systemPackages; }')"
 brewfile="$(jq -r .brewfile <<< "$cfg")" path="$(jq -r .path <<< "$cfg")"
 assert_eq "$(jq -r '.tools | index("chrome-devtools-axi") != null' <<< "$cfg")" true "the Nix system installs chrome-devtools-axi"
+assert_eq "$(jq -r '.tools | index("lavish-axi") != null' <<< "$cfg")" true "the Nix system installs lavish-axi"
+assert_eq "$(jq -r '.tools | index("gh-axi") != null' <<< "$cfg")" true "and still installs gh-axi"
 assert_contains "$brewfile" 'tap "infisical/get-cli"' "the Brewfile taps Infisical's own tap"
 # Homebrew 6 and later load a non-official tap's formula only when it is trusted.
 assert_contains "$brewfile" 'brew "infisical/get-cli/infisical", trusted: true' "and installs its infisical formula, trusted"

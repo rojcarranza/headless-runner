@@ -2,7 +2,7 @@
   description = "A Mac that takes tasks and iOS CI: headless layer plus the tools every task needs";
 
   inputs = {
-    # The one place the five tools are pinned, with flake.lock (see AGENTS.md);
+    # The one place the six tools are pinned, with flake.lock (see AGENTS.md);
     # stages/machine.sh reads the headless commit back from flake.lock.
     headless.url = "github:kunchenguid/headless/e9168b7977b39c488241fbfb62bbb12268cd2862";
     nixpkgs.follows = "headless/nixpkgs";
@@ -15,6 +15,9 @@
     # Not a flake: chrome-devtools-axi.nix builds it, at the dotfiles' tag. A bump
     # also needs a new pnpmDeps hash there; its engine's version is in chrome-devtools-mcp.nix.
     chrome-devtools-axi = { url = "github:kunchenguid/chrome-devtools-axi/chrome-devtools-axi-v0.1.46"; flake = false; };
+    # Not a flake: lavish-axi.nix builds it, at the dotfiles' tag. A bump also
+    # needs a new pnpmDeps hash there.
+    lavish-axi = { url = "github:kunchenguid/lavish-axi/lavish-axi-v0.1.100"; flake = false; };
   };
 
   outputs = inputs@{ headless, nix-darwin, ... }: {

@@ -122,6 +122,7 @@ check "the PraiseLineup nightly's own Infisical login is in $NIGHTLY_LOGIN, mode
 nightly_login_check
 check "npx runs by name in a fresh login shell (projects' gates lint with it)" runs_in_login_shell npx --version
 check "chrome-devtools-axi runs by name in a fresh login shell" runs_in_login_shell chrome-devtools-axi --version
+check "lavish-axi runs by name in a fresh login shell" runs_in_login_shell lavish-axi --version
 check "Google Chrome is installed (chrome-devtools-axi drives it)" test -d "${HR_CHROME_APP:-/Applications/Google Chrome.app}"
 check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude" --version
 check "claude runs by name in a non-interactive SSH command" claude_over_ssh

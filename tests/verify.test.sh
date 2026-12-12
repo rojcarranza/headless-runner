@@ -7,6 +7,8 @@
 # captain): verify.sh also checks claude --version in a non-interactive SSH command.
 # Intent (the captain): a work computer runs chrome-devtools-axi by name in every
 # shell, and it works there, which needs Google Chrome.
+# Intent (the captain, filed task: lavish-axi on every work computer): a work
+# computer runs lavish-axi by name in every shell.
 # Intent (the captain): a work computer has Node.js with npx, so a project's
 # gate can run its npx lint step there.
 # Intent (a filed defect: PraiseLineup's nightly archive stage failed on a
@@ -75,8 +77,9 @@ chmod 600 "$HR_NIGHTLY_LOGIN"
 # verify.sh's own PATH lists Homebrew's folder, as lib/common.sh's does on a Mac.
 export HR_TOOL_PATH="$T/bin:$T/homebrew/bin"
 printf '#!/bin/sh\necho "0.1.46"\n' > "$T/system/bin/chrome-devtools-axi"
+printf '#!/bin/sh\necho "0.1.100"\n' > "$T/system/bin/lavish-axi"
 printf '#!/bin/sh\necho "11.6.2"\n' > "$T/homebrew/bin/npx"
-chmod +x "$T/homebrew/bin/npx" "$T/system/bin/chrome-devtools-axi"
+chmod +x "$T/homebrew/bin/npx" "$T/system/bin/chrome-devtools-axi" "$T/system/bin/lavish-axi"
 write_zshenv() {
   if [ "${1-1}" = 1 ]; then echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin:$T/homebrew/bin"; else echo "export PATH=$T/system/bin:/usr/bin:/bin:/usr/sbin:/sbin"; fi > "$HOME/.zshenv"
   [ "${2-1}" = 0 ] || printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshenv"
@@ -211,6 +214,13 @@ out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "no chrome-devtools-axi in a login shell fails the run"
 assert_contains "$out" "FAIL  chrome-devtools-axi runs by name in a fresh login shell" "and names the line"
 mv "$T/chrome-devtools-axi" "$T/system/bin/chrome-devtools-axi"
+assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    lavish-axi runs by name in a fresh login shell" "lavish-axi in the Nix system's folder passes its line"
+# A Mac whose system was built before lavish-axi was added.
+mv "$T/system/bin/lavish-axi" "$T/lavish-axi"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "no lavish-axi in a login shell fails the run"
+assert_contains "$out" "FAIL  lavish-axi runs by name in a fresh login shell" "and names the line"
+mv "$T/lavish-axi" "$T/system/bin/lavish-axi"
 assert_contains "$("$ROOT/verify.sh" 2>&1)" "ok    Google Chrome is installed" "an installed Google Chrome passes its line"
 rmdir "$T/chrome"
 out="$("$ROOT/verify.sh" 2>&1)"; rc=$?

@@ -24,6 +24,8 @@ in
       src = inputs.chrome-devtools-axi;
       chrome-devtools-mcp = pkgs.callPackage ./chrome-devtools-mcp.nix { };
     })
+    # Editor for agents' HTML artifacts (lavish-axi), built as the dotfiles build it.
+    (pkgs.callPackage ./lavish-axi.nix { src = inputs.lavish-axi; })
     pkgs.python3
     pkgs.jq
     pkgs.shellcheck
