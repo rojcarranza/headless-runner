@@ -14,25 +14,25 @@ export PATH="$T/bin:$PATH"
 
 # The repository's scripts with each stage replaced by one that records itself.
 mkdir -p "$T/r/machines" "$T/r/keys"; (cd "$ROOT" && tar -cf - setup.sh pins.env lib stages machine) | tar -xf - -C "$T/r"
-for s in account machine claude-code xcode runner-up github projects restart; do
+for s in account machine claude-code xcode runner-up github projects idle-sweep restart; do
   printf '#!/bin/sh\necho %s >> "$LOG"\n[ -z "${HR_PASSWORD-}" ] || echo %s >> "$LOGPW"\n[ "${STUB_FAIL-}" = %s ] && exit 1\n' "$s" "$s" "$s" > "$T/r/stages/$s.sh"
 done
 # The machine stand-in keeps the copy of machine/ the real stage applies, made
 # by the real lib/config.sh (with this user's own key, as the account stage leaves it).
 mkdir -p "$HOME/.ssh"; make_key "$HOME/.ssh/id_ed25519"
 printf '. "$(dirname "$0")/../lib/common.sh"; . "$HR_ROOT/lib/config.sh"\nensure_machine_file > /dev/null; assemble_config "$HR_CONFIG"\n' >> "$T/r/stages/machine.sh"
-for s in account machine claude-code xcode runner-up github projects restart; do echo 'exit 0' >> "$T/r/stages/$s.sh"; done
+for s in account machine claude-code xcode runner-up github projects idle-sweep restart; do echo 'exit 0' >> "$T/r/stages/$s.sh"; done
 run() { : > "$LOG"; : > "$LOGPW"; "$T/r/setup.sh" "$@" 2>&1; }
 # old_mac [STAGE]: a Mac an earlier setup.sh set up, before STAGE existed when
 # one is named. Every other stage is done, and its markers are empty files, as
 # that setup.sh wrote them.
 old_mac() {
   rm -rf "$HOME/.headless-runner"; run > /dev/null
-  for s in account machine claude-code xcode runner-up github projects restart; do : > "$HOME/.headless-runner/done/$s"; done
+  for s in account machine claude-code xcode runner-up github projects idle-sweep restart; do : > "$HOME/.headless-runner/done/$s"; done
   [ -z "${1-}" ] || rm "$HOME/.headless-runner/done/$1"
 }
 
-out="$(run)"; assert_eq "$(tr '\n' ' ' < "$LOG")" "account machine claude-code xcode runner-up github projects restart " "stages run in order"
+out="$(run)"; assert_eq "$(tr '\n' ' ' < "$LOG")" "account machine claude-code xcode runner-up github projects idle-sweep restart " "stages run in order"
 assert_not_contains "$out" "$HR_PASSWORD" "the password is never printed"
 assert_eq "$(tr '\n' ' ' < "$LOGPW")" "account machine xcode restart " "only the stages that use the password receive it"
 run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "restart " "a second run skips every finished stage"
@@ -40,10 +40,10 @@ run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "restart " "a second run sk
 rm -rf "$HOME/.headless-runner"
 STUB_FAIL=xcode run > /dev/null && fail "a failing stage stops the run" || pass "a failing stage stops the run"
 assert_eq "$(tr '\n' ' ' < "$LOG")" "account machine claude-code xcode " "nothing runs after the failure"
-run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "xcode runner-up github projects restart " "a rerun resumes at the failed stage"
+run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "xcode runner-up github projects idle-sweep restart " "a rerun resumes at the failed stage"
 
 rm -rf "$HOME/.headless-runner"
-run --no-restart > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "account machine claude-code xcode runner-up github projects " "--no-restart leaves the restart out"
+run --no-restart > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "account machine claude-code xcode runner-up github projects idle-sweep " "--no-restart leaves the restart out"
 run xcode > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "xcode " "naming a stage runs only it, again"
 run nonsense > /dev/null && fail "an unknown stage is refused" || pass "an unknown stage is refused"
 
@@ -57,6 +57,11 @@ run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "claude-code " "a Mac set u
 # with one more run, and nothing else.
 old_mac github
 run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "github " "a Mac set up before the github stage gets only that stage on its next run"
+
+# Intent (the captain): a Mac set up before the idle-sweep stage existed
+# gets it with one more run, after projects, and nothing else.
+old_mac idle-sweep
+run > /dev/null; assert_eq "$(tr '\n' ' ' < "$LOG")" "idle-sweep " "a Mac set up before the idle-sweep stage gets only that stage on its next run"
 
 # --- issue #27: machine/ before and after the change that added gh-axi to it
 cp -r "$T/r/machine" "$T/pulled"

@@ -7,7 +7,7 @@
 # after its test step; the gate's lint, baseline lint ., runs later.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-files=(setup.sh verify.sh stages/*.sh projects/*.sh lib/*.sh scripts/*.sh tests/*.sh)
+files=(setup.sh verify.sh idle-sweep.sh stages/*.sh projects/*.sh lib/*.sh scripts/*.sh tests/*.sh)
 
 echo "== bash -n"
 for f in "${files[@]}"; do bash -n "$f"; done

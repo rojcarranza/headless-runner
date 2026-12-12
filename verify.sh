@@ -11,6 +11,8 @@
 . "$HR_ROOT/lib/clone.sh"
 # shellcheck source=lib/infisical.sh
 . "$HR_ROOT/lib/infisical.sh"
+# shellcheck source=lib/window.sh
+. "$HR_ROOT/lib/window.sh"
 set +e
 
 mode="${1-}"
@@ -133,6 +135,19 @@ check "runner-up coordinator is running" pgrep -u "$(id -u)" -f 'runner-up serve
 check "runner-up has a place on $HR_NAME and it is not resting" runner_up_place_ok
 check "GitHub sign-in works (runner-up needs it)" github_signed_in
 check "GitHub accepts this Mac's SSH key (clones with SSH addresses work)" github_greets
+
+check "idle-sweep login agent is loaded (closes an unused Infinitary window, stops an idle Rancher)" launchctl print "gui/$(id -u)/com.headless-runner.idle-sweep"
+# A note, never a failure: the sweep closes the window itself when nobody uses it.
+open_window_note() {
+  local pid started
+  for pid in $(window_pids); do
+    # macOS pads lstart with trailing spaces.
+    started="$(ps -p "$pid" -o lstart= 2> /dev/null)"
+    started="${started%"${started##*[! ]}"}"
+    echo "note  an Infinitary window is open (pid $pid, since $started); idle-sweep closes it when nobody uses it"
+  done
+}
+open_window_note
 
 # With another user at the screen, this user's session must keep working.
 console="$(stat -f%Su /dev/console 2> /dev/null)"
