@@ -254,7 +254,7 @@ assert_contains "$out" "FAIL  idle-sweep login agent is loaded" "and names the l
 APP="/Users/builder/Library/Application Support/infinitary/work/app/Infinitary.app/Contents/MacOS/Infinitary"
 stub pgrep 'echo 4831; echo 13009; echo 48892'
 stub ps "case \"\$*\" in
-  *'-p 4831'*comm=*) echo '$APP' ;;  *'-p 4831'*args=*) echo '$APP' ;;  *'-p 4831'*lstart=*) echo 'Sat Dec  5 09:38:55 2026' ;;
+  *'-p 4831'*comm=*) echo '$APP' ;;  *'-p 4831'*args=*) echo '$APP' ;;  *'-p 4831'*lstart=*) echo 'Sat Dec  5 09:38:55 2026    ' ;;
   *'-p 13009'*comm=*) echo '$APP' ;; *'-p 13009'*args=*) echo '$APP work run' ;;
   *'-p 48892'*comm=*) echo '$APP' ;; *'-p 48892'*args=*) echo '$APP work connect --from-home --home x' ;;
 esac"

@@ -139,9 +139,12 @@ check "GitHub accepts this Mac's SSH key (clones with SSH addresses work)" githu
 check "idle-sweep login agent is loaded (closes an unused Infinitary window, stops an idle Rancher)" launchctl print "gui/$(id -u)/com.headless-runner.idle-sweep"
 # A note, never a failure: the sweep closes the window itself when nobody uses it.
 open_window_note() {
-  local pid
+  local pid started
   for pid in $(window_pids); do
-    echo "note  an Infinitary window is open (pid $pid, since $(ps -p "$pid" -o lstart= 2> /dev/null)); idle-sweep closes it when nobody uses it"
+    # macOS pads lstart with trailing spaces.
+    started="$(ps -p "$pid" -o lstart= 2> /dev/null)"
+    started="${started%"${started##*[! ]}"}"
+    echo "note  an Infinitary window is open (pid $pid, since $started); idle-sweep closes it when nobody uses it"
   done
 }
 open_window_note
