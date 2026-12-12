@@ -109,6 +109,23 @@
         "type": "github"
       }
     },
+    "lavish-axi": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795966141,
+        "narHash": "sha256-vOiGY3eMXWhtCnTBYVBD1Nj1g+29TbDK2E+D7WaVMOk=",
+        "owner": "kunchenguid",
+        "repo": "lavish-axi",
+        "rev": "952b80866d6076773667e1b2ff2abe22eb79fd97",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kunchenguid",
+        "ref": "lavish-axi-v0.1.100",
+        "repo": "lavish-axi",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -220,6 +237,7 @@
         "chrome-devtools-axi": "chrome-devtools-axi",
         "gh-axi": "gh-axi",
         "headless": "headless",
+        "lavish-axi": "lavish-axi",
         "nix-darwin": [
           "headless",
           "nix-darwin"
