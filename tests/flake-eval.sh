@@ -10,7 +10,7 @@
 # Intent (the captain, filed task: lavish-axi on every work computer): a work
 # computer gets lavish-axi from the machine flake, beside gh-axi and
 # chrome-devtools-axi.
-# Intent (the captain, DOTF-166): the Nix Tailscale module must not write
+# Intent (the captain): the Nix Tailscale module must not write
 # /etc/resolver/ts.net, which tailscaled writes itself.
 # Intent (the captain): a work computer gets Node.js with npx, so a project's
 # gate can run its npx lint step. The machine stage installs it from Homebrew.
