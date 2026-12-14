@@ -10,6 +10,8 @@
 # Intent (the captain, filed task: lavish-axi on every work computer): a work
 # computer gets lavish-axi from the machine flake, beside gh-axi and
 # chrome-devtools-axi.
+# Intent (the captain): the Nix Tailscale module must not write
+# /etc/resolver/ts.net, which tailscaled writes itself.
 # Intent (the captain): a work computer gets Node.js with npx, so a project's
 # gate can run its npx lint step. The machine stage installs it from Homebrew.
 # shellcheck source=tests/lib.sh
@@ -43,4 +45,7 @@ assert_contains "$brewfile" 'brew "infisical/get-cli/infisical", trusted: true' 
 assert_contains "$brewfile" 'brew "node"' "the Brewfile installs Node.js (node, npm, npx)"
 assert_eq "${path##*:}" /opt/homebrew/bin "Homebrew's folder ends every shell's PATH"
 assert_contains ":$path:" ":/run/current-system/sw/bin:" "the Nix system's tools stay on that PATH, so they come before Homebrew's"
+etc="$(nix eval --json "path:$dir#darwinConfigurations.machine.config.environment.etc" --apply 'e: builtins.filter (n: e.${n}.enable) (builtins.attrNames e)' | jq -c .)"
+assert_eq "$(nix eval --json "path:$dir#darwinConfigurations.machine.config" --apply 'c: c.services.tailscale.enable')" true "the machine runs the Nix tailscaled"
+assert_eq "$(jq 'index("resolver/ts.net") != null' <<< "$etc")" false "no /etc/resolver/ts.net entry is enabled"
 done_tests

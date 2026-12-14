@@ -63,6 +63,13 @@ in
   # above (git, python3) still come before Homebrew's copies.
   environment.systemPath = lib.mkAfter [ "${config.homebrew.prefix}/bin" ];
 
+  # nix-darwin's Tailscale module writes /etc/resolver/ts.net as a link into the
+  # Nix store, and tailscaled writes its own resolver files. Tailscale 1.104.5
+  # cannot replace the linked file, so every DNS update logged "Tailscale failed
+  # to set the DNS configuration of your device: openat ts.net: path escapes
+  # from parent" and showed a health warning.
+  environment.etc."resolver/ts.net".enable = false;
+
   # On a laptop, "never sleep" is not enough: the lid closing still sleeps it.
   # headless's own extras (power, Spotlight, Siri) stay as they are.
   system.activationScripts.postActivation.text = ''
