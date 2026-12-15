@@ -41,7 +41,7 @@ ensure_machine_file > /dev/null
 assert_eq "$(ls "$T/copy/machines")" "" "a checkout without the file on a set-up Mac makes none"
 assemble_config "$HR_CONFIG"
 assert_eq "$(cat "$HR_CONFIG/settings.json")" "$(cat "$f")" "and the settings this Mac has, first mate's key included, are applied again"
-# Intent (the README's undo): edit machines/<name>.json, then run the machine stage.
+# Intent (docs/rerun-change-undo.md, the undo steps): edit machines/<name>.json, then run the machine stage.
 HR_ROOT="$T/repo"
 jq '.autoLogin = false' "$f" > "$f.new" && mv "$f.new" "$f"
 ensure_machine_file > /dev/null

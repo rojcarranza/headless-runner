@@ -37,7 +37,7 @@ The README explains how a person runs them; this file says how to change them.
   size check (`scripts/size-check.py`, which reads `.baseline-long-files`), the
   script tests in `tests/` (stand-ins print what macOS prints) and the machine
   flake evaluating for `aarch64-darwin`. It runs on Linux (with zsh). What only
-  a run on a real Mac proves is listed in the README under "What the checks
+  a run on a real Mac proves is listed in `docs/checks.md` under "What the checks
   cannot prove".
 - A script test runs only its stand-ins (in `$T/bin`) and the real tools
   `tests/lib.sh` lists, never the rest of the computer's PATH, where a set-up
