@@ -4,12 +4,13 @@ Scripts that turn a spare Mac into a work computer for Infinitary tasks and iOS 
 
 ```text
 $ bash setup.sh
+Password for thirdmate (kept in memory for this run only):
 headless-runner: == stage: account
 headless-runner: Remote Login is on
 headless-runner: == stage: machine
 ...
 headless-runner: == stage: restart
-headless-runner: finished
+headless-runner: restarting in 10 seconds; the Mac signs back in by itself and checks everything
 ```
 
 A Mac, such as a MacBook Air, can take tasks from Infinitary's first mate and run iOS CI and nightly jobs only after many one-off settings: never asleep, signed in after a restart, SSH by key, Xcode and simulators.
