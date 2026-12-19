@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2015,SC2016,SC2034 # pass/fail helpers never fail; stand-ins are single-quoted on purpose
-# Intent (the review of PR #2): a clean Mac must get through the projects stage
-# (the gate guard needs no-mistakes init first), and a rerun of the runner-up
+# Intent (the captain's standing direction that no-mistakes is never used): the
+# projects stage never runs no-mistakes. Intent (the review of PR #2): a clean
+# Mac must get through the projects stage, and a rerun of the runner-up
 # stage after a failed "machine add" must finish adding the machine. Intent (a
 # filed defect: a rerun of the projects stage tried an old clone's scripts): a
 # rerun brings each clone on a clean main up to date with GitHub first. Intent
@@ -17,7 +18,7 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$T/bin/$1"; chmod +x "$T/bin/$1"; }
 stub uname '[ "$1" = -m ] && echo arm64 || echo Darwin'
 export PATH="$T/bin:$PATH"
 
-# --- projects: PraiseLineup's gate guard fails until no-mistakes init has run
+# --- projects: PraiseLineup's stage never runs no-mistakes
 # Real repositories stand in for GitHub, through git's own URL rewriting.
 # PraiseLineup's holds the scripts the stage runs, each logging its version.
 export GIT_CONFIG_GLOBAL="$T/gitconfig"
@@ -27,11 +28,10 @@ publish() {
   local w="$T/work/$1" s
   [ -d "$w" ] || git init -q -b main "$w"
   if [ "$1" = praiselineup ]; then
-    mkdir -p "$w/scripts" "$w/ios/Tools"
-    for s in scripts/install-gate-guard.sh ios/Tools/make_gate_simulator.sh ios/Tools/gate_unit_tests.sh ios/Tools/nightly_ui_tests.sh; do
+    mkdir -p "$w/ios/Tools"
+    for s in ios/Tools/make_gate_simulator.sh ios/Tools/gate_unit_tests.sh ios/Tools/nightly_ui_tests.sh; do
       printf '#!/bin/sh\necho "%s: %s $*" >> "$LOG"\n' "$2" "$s" > "$w/$s"
     done
-    echo 'grep -q "^no-mistakes init" "$LOG" || { echo "No no-mistakes remote here." >&2; exit 1; }' >> "$w/scripts/install-gate-guard.sh"
     echo '[ -n "${NO_RESULT-}" ] || { mkdir -p "$PL_NIGHTLY_HOME/latest"; echo "passed 0123abc" > "$PL_NIGHTLY_HOME/latest/result"; }' >> "$w/ios/Tools/nightly_ui_tests.sh"
     # Its archive stage reads the login from the nightly folder it was given.
     echo 'cmp -s "$PL_NIGHTLY_HOME/infisical-identity" "$HR_NIGHTLY_LOGIN" && echo "the trial nightly has the login" >> "$LOG"' >> "$w/ios/Tools/nightly_ui_tests.sh"
@@ -43,7 +43,7 @@ publish() {
   [ -d "$T/remote/rojcarranza/$1.git" ] || git init -q --bare -b main "$T/remote/rojcarranza/$1.git"
   git -C "$w" push -q "$T/remote/rojcarranza/$1.git" main
 }
-for r in praiselineup praiselineup-backend dotfiles; do publish "$r" v1; done
+for r in praiselineup praiselineup-backend; do publish "$r" v1; done
 : > "$LOG"
 stub no-mistakes 'echo "no-mistakes $*" >> "$LOG"'
 # The nightly's own Infisical login, kept as the projects stage writes it, and
@@ -56,7 +56,7 @@ chmod 600 "$HR_NIGHTLY_LOGIN"
 stand_in_infisical "$T/bin" 59aaeb64-a218-419c-abf7-1b2074bf15a6 8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d
 bash "$ROOT/projects/praiselineup.sh" > "$T/out" 2>&1; rc=$?
 assert_eq "$rc" 0 "a fresh PraiseLineup clone gets through the projects script"
-assert_eq "$(grep -n 'no-mistakes init\|install-gate-guard' "$LOG" | cut -d: -f1 | tr '\n' ' ')" "1 2 " "init runs before the gate guard"
+assert_not_contains "$(cat "$LOG")" "no-mistakes" "the stage never runs no-mistakes"
 assert_contains "$(cat "$LOG")" "v1: ios/Tools/nightly_ui_tests.sh --no-post" "the trial nightly is the real one, with nothing posted"
 assert_contains "$(cat "$T/out")" "trial nightly passed" "and its latest/result is read"
 assert_contains "$(cat "$T/out")" "Infisical accepts the PraiseLineup nightly's own login" "the stage checks the nightly's Infisical login with Infisical"
@@ -64,14 +64,14 @@ assert_contains "$(cat "$LOG")" "the trial nightly has the login" "the trial nig
 NO_RESULT=1 bash "$ROOT/projects/praiselineup.sh" > "$T/out" 2>&1 && fail "a nightly that wrote no result fails the stage" || pass "a nightly that wrote no result fails the stage"
 
 # --- projects, run again after GitHub's main moved on
-for r in praiselineup praiselineup-backend dotfiles; do publish "$r" v2; done
+for r in praiselineup praiselineup-backend; do publish "$r" v2; done
 : > "$LOG"
 bash "$ROOT/stages/projects.sh" > "$T/out" 2>&1; rc=$?
 assert_eq "$rc" 0 "a rerun of the projects stage passes"
 assert_contains "$(cat "$LOG")" "v2: ios/Tools/gate_unit_tests.sh" "the rerun's gate unit tests are GitHub's newest"
 assert_contains "$(cat "$LOG")" "v2: ios/Tools/nightly_ui_tests.sh --no-post" "and so is its trial nightly"
 assert_not_contains "$(cat "$LOG")" "v1: " "no script of the old clone runs"
-for r in praiselineup praiselineup-backend dotfiles; do
+for r in praiselineup praiselineup-backend; do
   assert_eq "$(git -C "$DEV_HOME/rojcarranza/$r" rev-parse HEAD)" "$(git -C "$T/work/$r" rev-parse HEAD)" "the $r clone is at GitHub's main"
 done
 
