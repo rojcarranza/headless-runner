@@ -48,11 +48,10 @@ The README explains how a person runs them; this file says how to change them.
   `/etc/zshenv`, so a command that shell runs must be found first in a folder
   the test's `~/.zshenv` puts on PATH.
 - The gate runs the quick check as its lint and `./scripts/check.sh` as its tests.
-- Pull requests go through the no-mistakes gate, like the rest of this setup.
-<!-- baseline:start v2 - kept current by baseline -->
+<!-- baseline:start v3 - kept current by baseline -->
 ## Working rules
 - Find or create the issue first. Name the branch `<type>/<short-topic>`.
-- Run the quick check, then push once through the gate: no-mistakes.
+- Run `baseline gate`, then `git push origin <branch>`.
 - Secrets live in Infisical. Never commit one or put one on a command line.
 - No code file over 1,000 lines.
 - Keep the README and documents current in the same pull request.

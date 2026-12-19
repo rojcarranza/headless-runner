@@ -10,7 +10,7 @@ The project follows the owner's baseline setup (`.baseline/profile.json`).
 The quick check before a push is `baseline lint .`, which runs shellcheck, ruff, the baseline's secret scan and size check, and its test searches.
 Ruff comes from the machine flake's pinned nixpkgs, so the quick check needs Nix.
 It refuses any finding not listed in `.baseline-lint-known`.
-The no-mistakes gate runs it as its lint and `./scripts/check.sh` as its tests, and never commits fixes.
+`baseline gate` runs it as its lint and `./scripts/check.sh` as its tests, and never commits fixes.
 The whole suite takes about 30 seconds, so every push runs all of it, and there is no separate nightly run.
 
 ## Size check

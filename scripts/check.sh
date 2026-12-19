@@ -3,8 +3,8 @@
 # tests, the secret scan, the code file size limit, and the machine flake
 # evaluating for an Apple silicon Mac. It runs on any computer with bash,
 # zsh, shellcheck, jq, python3 and Nix (the flake step is skipped, and says so,
-# when Nix is missing). The no-mistakes gate runs it as a gate entry right
-# after its test step; the gate's lint, baseline lint ., runs later.
+# when Nix is missing). `baseline gate` runs it as the profile's test_command,
+# after its lint step, baseline lint .
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 files=(setup.sh verify.sh idle-sweep.sh stages/*.sh projects/*.sh lib/*.sh scripts/*.sh tests/*.sh)
