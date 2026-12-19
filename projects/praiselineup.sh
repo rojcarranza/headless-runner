@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PraiseLineup: give its nightly its own Infisical login, clone it, its backend
-# and the dotfiles in the standard place, link the review gate, make the gate
-# simulator and try the checks.
+# and the dotfiles in the standard place, make the gate simulator and try the
+# checks. It never runs no-mistakes.
 # A clone already there is brought up to date with GitHub first (a clean main,
 # fast-forward only), so a rerun tries the checks and scripts of GitHub's main.
 # shellcheck source=lib/common.sh
@@ -18,23 +18,10 @@ ensure_nightly_login
 
 PL="$(clone_latest rojcarranza/praiselineup)"
 clone_latest rojcarranza/praiselineup-backend > /dev/null
-DOT="$(clone_latest rojcarranza/dotfiles)"
-
-# The review step reads the gate folder from the dotfiles, so every computer
-# shares one copy.
-mkdir -p "$HOME/.no-mistakes"
-if [ -d "$DOT/home/no-mistakes/review-gate" ]; then
-  ln -sfn "$DOT/home/no-mistakes/review-gate" "$HOME/.no-mistakes/review-gate"
-else
-  warn "the dotfiles have no home/no-mistakes/review-gate; the review step will not find it"
-fi
+clone_latest rojcarranza/dotfiles > /dev/null
 
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 cd "$PL"
-# The gate guard needs the no-mistakes remote, which a fresh clone lacks. init
-# makes it (and repairs it when it is there), so it runs first, every time.
-no-mistakes init
-sh scripts/install-gate-guard.sh
 sh ios/Tools/make_gate_simulator.sh
 sh ios/Tools/gate_unit_tests.sh
 
