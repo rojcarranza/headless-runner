@@ -54,11 +54,18 @@ runner_up_place_ok() {
 }
 # A non-interactive SSH command, by key against the host key headless pinned,
 # the way headless's own scripts sign in here: its zsh reads only ~/.zshenv,
-# so claude answers by name only through the claude-code stage's PATH line.
-claude_over_ssh() {
+# so claude and baseline answer by name only through the claude-code stage's
+# PATH line.
+over_ssh() {
   ssh -o "UserKnownHostsFile=\"$HR_CONFIG/known_hosts\"" -o StrictHostKeyChecking=yes \
     -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o ConnectTimeout=15 \
-    "$HR_NAME@127.0.0.1" claude --version
+    "$HR_NAME@127.0.0.1" "$@"
+}
+# baseline prints its usage and exits 0 for any --help, so the gate command is
+# read from its line in that usage.
+baseline_gate_listed() {
+  local usage
+  usage="$(over_ssh baseline --help)" && grep -q '^  gate ' <<< "$usage"
 }
 # A fresh login shell of this user, as Terminal starts one: its PATH is built by
 # /etc/zshenv and the profiles. Not this script's PATH, which lists the Nix
@@ -125,7 +132,8 @@ check "chrome-devtools-axi runs by name in a fresh login shell" runs_in_login_sh
 check "lavish-axi runs by name in a fresh login shell" runs_in_login_shell lavish-axi --version
 check "Google Chrome is installed (chrome-devtools-axi drives it)" test -d "${HR_CHROME_APP:-/Applications/Google Chrome.app}"
 check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude" --version
-check "claude runs by name in a non-interactive SSH command" claude_over_ssh
+check "claude runs by name in a non-interactive SSH command" over_ssh claude --version
+check "baseline lists its gate command in a non-interactive SSH command" baseline_gate_listed
 check "DEV_HOME is set to $DEV_HOME in ~/.zprofile" grep -qxF "export DEV_HOME=\"$DEV_HOME\"" "$HOME/.zprofile"
 # Every clone sits at ~/Dev/github.com/<owner>/<repo>.
 check "this repository is at $DEV_HOME/rojcarranza/headless-runner" test -d "$DEV_HOME/rojcarranza/headless-runner/.git"
