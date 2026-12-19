@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2015,SC2016,SC2034 # pass/fail helpers never fail; stand-ins are single-quoted on purpose
 # Intent (the captain's standing direction that no-mistakes is never used): the
-# projects stage never runs no-mistakes. Intent: a rerun of the runner-up
+# projects stage never runs no-mistakes. Intent (the review of PR #2): a clean
+# Mac must get through the projects stage, and a rerun of the runner-up
 # stage after a failed "machine add" must finish adding the machine. Intent (a
 # filed defect: a rerun of the projects stage tried an old clone's scripts): a
 # rerun brings each clone on a clean main up to date with GitHub first. Intent
