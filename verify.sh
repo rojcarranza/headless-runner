@@ -60,6 +60,11 @@ claude_over_ssh() {
     -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o ConnectTimeout=15 \
     "$HR_NAME@127.0.0.1" claude --version
 }
+baseline_gate_over_ssh() {
+  ssh -o "UserKnownHostsFile=\"$HR_CONFIG/known_hosts\"" -o StrictHostKeyChecking=yes \
+    -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o ConnectTimeout=15 \
+    "$HR_NAME@127.0.0.1" baseline gate --help
+}
 # A fresh login shell of this user, as Terminal starts one: its PATH is built by
 # /etc/zshenv and the profiles. Not this script's PATH, which lists the Nix
 # system's and Homebrew's folders itself (lib/common.sh) and so finds a tool
@@ -126,6 +131,7 @@ check "lavish-axi runs by name in a fresh login shell" runs_in_login_shell lavis
 check "Google Chrome is installed (chrome-devtools-axi drives it)" test -d "${HR_CHROME_APP:-/Applications/Google Chrome.app}"
 check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude" --version
 check "claude runs by name in a non-interactive SSH command" claude_over_ssh
+check "baseline gate runs by name in a non-interactive SSH command" baseline_gate_over_ssh
 check "DEV_HOME is set to $DEV_HOME in ~/.zprofile" grep -qxF "export DEV_HOME=\"$DEV_HOME\"" "$HOME/.zprofile"
 # Every clone sits at ~/Dev/github.com/<owner>/<repo>.
 check "this repository is at $DEV_HOME/rojcarranza/headless-runner" test -d "$DEV_HOME/rojcarranza/headless-runner/.git"

@@ -174,4 +174,33 @@ CURL_FAIL=1 cc && fail "an installer that cannot be fetched stops the stage" || 
 assert_contains "$(cat "$T/out")" "Claude Code did not install" "and says so"
 INSTALLER="$T/install-elsewhere.sh" cc && fail "claude installed outside ~/.local/bin stops the stage" || pass "claude installed outside ~/.local/bin stops the stage"
 assert_contains "$(cat "$T/out")" "where Infinitary looks for it" "and says why"
+
+# --- baseline (the captain's goal: baseline gate exists on the computer): the
+# stage runs baseline's own install script and checks baseline gate by name in
+# a non-interactive SSH command
+cat > "$T/baseline-install.sh" << 'INST'
+mkdir -p "$HOME/.local/bin"
+printf '#!/bin/sh\n[ "$1 $2" = "gate --help" ] && { echo "usage: baseline <command> [project]"; exit 0; }\nexit 2\n' > "$HOME/.local/bin/baseline"
+chmod +x "$HOME/.local/bin/baseline"
+INST
+printf 'echo "refused copy  ~/.baseline has commits that are not on origin main" >&2; exit 1\n' > "$T/baseline-refuse.sh"
+printf 'mkdir -p "$HOME/.local/bin"; printf "#!/bin/sh\\necho no gate >&2; exit 2\\n" > "$HOME/.local/bin/baseline"; chmod +x "$HOME/.local/bin/baseline"\n' > "$T/baseline-nogate.sh"
+stub curl 'echo "curl $*" >> "$LOG"
+[ -z "${CURL_FAIL-}" ] || exit 6
+out=""; while [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; shift; done
+cat "${INSTALLER:-'"$T"'/baseline-install.sh}" > "$out"'
+bl() { bash "$ROOT/stages/baseline.sh" > "$T/out" 2>&1; }
+printf '%s\n' "$line" > "$HOME/.zshenv"; rm -rf "$HOME/.local"; : > "$LOG"
+bl; rc=$?
+assert_eq "$rc" 0 "a Mac without baseline gets through the baseline stage"
+assert_contains "$(cat "$LOG")" "curl -fsSL https://raw.githubusercontent.com/rojcarranza/baseline/main/install.sh" "baseline's own install script is fetched from its project"
+assert_eq "$(ssh builder@127.0.0.1 baseline gate --help 2>&1)" "usage: baseline <command> [project]" "a non-interactive ssh baseline gate --help answers by name"
+bl; rc=$?
+assert_eq "$rc" 0 "a second run passes"
+INSTALLER="$T/baseline-refuse.sh" bl && fail "an install script that refuses stops the stage" || pass "an install script that refuses stops the stage"
+assert_contains "$(cat "$T/out")" "commits that are not on origin main" "and its own words are shown"
+rm -rf "$HOME/.local"; INSTALLER="$T/baseline-nogate.sh" bl && fail "a baseline with no gate command stops the stage" || pass "a baseline with no gate command stops the stage"
+assert_contains "$(cat "$T/out")" "baseline gate does not run by name" "and says so"
+CURL_FAIL=1 bl && fail "an install script that cannot be fetched stops the stage" || pass "an install script that cannot be fetched stops the stage"
+assert_contains "$(cat "$T/out")" "could not fetch baseline's install script" "and says so"
 done_tests

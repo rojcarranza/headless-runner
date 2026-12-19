@@ -56,6 +56,8 @@ export HR_RANCHER_APP="$T/rancher" HR_CHROME_APP="$T/chrome"
 mkdir -p "$T/chrome"
 # Claude Code as the claude-code stage leaves it, and SSH commands run as sshd runs them.
 install_claude_native "$HOME" 2.1.330
+# baseline as its install script leaves it, with a gate command.
+printf '#!/bin/sh\n[ "$1 $2" = "gate --help" ] && { echo "usage: baseline <command> [project]"; exit 0; }\nexit 2\n' > "$HOME/.local/bin/baseline"; chmod +x "$HOME/.local/bin/baseline"
 # infisical and npx as Homebrew links them, printing what 0.45.15 and npm 11.6.2 print, and
 # chrome-devtools-axi as the Nix system links it, printing what 0.1.46 prints.
 # A shell's PATH comes from nix-darwin's /etc/zshenv, which lists the Nix
@@ -152,6 +154,14 @@ write_zshenv
 mv "$HOME/.local" "$T/local"
 assert_contains "$("$ROOT/verify.sh" 2>&1)" "FAIL  Claude Code is installed at ~/.local/bin/claude" "no Claude Code fails its line"
 mv "$T/local" "$HOME/.local"
+
+# Intent (the captain's goal: baseline gate exists on the computer): a baseline
+# without a gate command that SSH commands can run fails its line.
+mv "$HOME/.local/bin/baseline" "$T/baseline"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac whose baseline gate does not run fails the run"
+assert_contains "$out" "FAIL  baseline gate runs by name in a non-interactive SSH command" "and names the line"
+mv "$T/baseline" "$HOME/.local/bin/baseline"
 
 # The switched-user check must fail when the coordinator is not running.
 stub pgrep 'exit 1'

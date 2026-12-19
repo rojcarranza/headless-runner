@@ -28,6 +28,7 @@ They cannot prove:
 
 - that headless, Xcode, Homebrew, launchd and `systemsetup` behave on the Air as the scripts expect;
 - that Anthropic's installer and macOS's own SSH and zsh do what the `claude-code` stage expects;
+- that baseline's own install script leaves a `baseline` whose `gate` command runs in an SSH command, as the `baseline` stage expects;
 - that Rancher Desktop opens on its first start (macOS may ask for one click) and then makes its `docker` command;
 - that GitHub greets this Mac's SSH key in the `github` stage;
 - that a one-shot login agent started from an SSH session reads gh's sign-in from the keychain (the GitHub sign-in check relies on it);
