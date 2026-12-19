@@ -96,3 +96,18 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin IN_SIGNED_IN_SESSION=1 "$
 EOF
   chmod +x "$1/launchctl"
 }
+# install_baseline HOME [nogate]: what baseline's install script leaves at
+# ~/.local/bin/baseline. Like the real program, any argument list holding
+# --help prints the usage and exits 0; the usage lists the gate command unless
+# the copy is one from before it (nogate).
+install_baseline() {
+  mkdir -p "$1/.local/bin"
+  {
+    printf '#!/bin/sh\ncase " $* " in *" --help "*)\n'
+    printf '  echo "baseline - one standard setup for personal projects"; echo "commands:"\n'
+    printf '  echo "  check [--github] [project]  one line per rule"\n'
+    [ "${2-}" = nogate ] || printf '  echo "  gate [project]              the one run before a push"\n'
+    printf '  exit 0 ;;\nesac\nexit 2\n'
+  } > "$1/.local/bin/baseline"
+  chmod +x "$1/.local/bin/baseline"
+}

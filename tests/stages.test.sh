@@ -178,13 +178,11 @@ assert_contains "$(cat "$T/out")" "where Infinitary looks for it" "and says why"
 # --- baseline (the captain's goal: baseline gate exists on the computer): the
 # stage runs baseline's own install script and checks baseline gate by name in
 # a non-interactive SSH command
-cat > "$T/baseline-install.sh" << 'INST'
-mkdir -p "$HOME/.local/bin"
-printf '#!/bin/sh\n[ "$1 $2" = "gate --help" ] && { echo "usage: baseline <command> [project]"; exit 0; }\nexit 2\n' > "$HOME/.local/bin/baseline"
-chmod +x "$HOME/.local/bin/baseline"
-INST
-printf 'echo "refused copy  ~/.baseline has commits that are not on origin main" >&2; exit 1\n' > "$T/baseline-refuse.sh"
-printf 'mkdir -p "$HOME/.local/bin"; printf "#!/bin/sh\\necho no gate >&2; exit 2\\n" > "$HOME/.local/bin/baseline"; chmod +x "$HOME/.local/bin/baseline"\n' > "$T/baseline-nogate.sh"
+{ declare -f install_baseline; echo 'install_baseline "$HOME"'; } > "$T/baseline-install.sh"
+# A copy from before the gate command existed, such as the one a rewrite of baseline's history left on a Mac.
+{ declare -f install_baseline; echo 'install_baseline "$HOME" nogate'; } > "$T/baseline-nogate.sh"
+# install.sh's own refusal, as its row function prints it, on stdout.
+printf 'printf "%%-10s %%-8s %%s\\n" refused copy "$HOME/.baseline has commits that are not on origin'"'"'s main, which an update would discard"\nexit 1\n' > "$T/baseline-refuse.sh"
 stub curl 'echo "curl $*" >> "$LOG"
 [ -z "${CURL_FAIL-}" ] || exit 6
 out=""; while [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; shift; done
@@ -194,13 +192,13 @@ printf '%s\n' "$line" > "$HOME/.zshenv"; rm -rf "$HOME/.local"; : > "$LOG"
 bl; rc=$?
 assert_eq "$rc" 0 "a Mac without baseline gets through the baseline stage"
 assert_contains "$(cat "$LOG")" "curl -fsSL https://raw.githubusercontent.com/rojcarranza/baseline/main/install.sh" "baseline's own install script is fetched from its project"
-assert_eq "$(ssh builder@127.0.0.1 baseline gate --help 2>&1)" "usage: baseline <command> [project]" "a non-interactive ssh baseline gate --help answers by name"
+assert_contains "$(ssh builder@127.0.0.1 baseline --help 2>&1)" "  gate [project]" "a non-interactive ssh baseline --help lists the gate command by name"
 bl; rc=$?
 assert_eq "$rc" 0 "a second run passes"
 INSTALLER="$T/baseline-refuse.sh" bl && fail "an install script that refuses stops the stage" || pass "an install script that refuses stops the stage"
-assert_contains "$(cat "$T/out")" "commits that are not on origin main" "and its own words are shown"
-rm -rf "$HOME/.local"; INSTALLER="$T/baseline-nogate.sh" bl && fail "a baseline with no gate command stops the stage" || pass "a baseline with no gate command stops the stage"
-assert_contains "$(cat "$T/out")" "baseline gate does not run by name" "and says so"
+assert_contains "$(cat "$T/out")" "commits that are not on origin's main" "and install.sh's own words, printed on stdout, are shown"
+rm -rf "$HOME/.local"; INSTALLER="$T/baseline-nogate.sh" bl && fail "a baseline whose usage lists no gate command stops the stage" || pass "a baseline whose usage lists no gate command stops the stage"
+assert_contains "$(cat "$T/out")" "baseline does not list a gate command by name" "and says so"
 CURL_FAIL=1 bl && fail "an install script that cannot be fetched stops the stage" || pass "an install script that cannot be fetched stops the stage"
 assert_contains "$(cat "$T/out")" "could not fetch baseline's install script" "and says so"
 done_tests
