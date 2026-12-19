@@ -43,7 +43,7 @@ publish() {
   [ -d "$T/remote/rojcarranza/$1.git" ] || git init -q --bare -b main "$T/remote/rojcarranza/$1.git"
   git -C "$w" push -q "$T/remote/rojcarranza/$1.git" main
 }
-for r in praiselineup praiselineup-backend dotfiles; do publish "$r" v1; done
+for r in praiselineup praiselineup-backend; do publish "$r" v1; done
 : > "$LOG"
 stub no-mistakes 'echo "no-mistakes $*" >> "$LOG"'
 # The nightly's own Infisical login, kept as the projects stage writes it, and
@@ -64,14 +64,14 @@ assert_contains "$(cat "$LOG")" "the trial nightly has the login" "the trial nig
 NO_RESULT=1 bash "$ROOT/projects/praiselineup.sh" > "$T/out" 2>&1 && fail "a nightly that wrote no result fails the stage" || pass "a nightly that wrote no result fails the stage"
 
 # --- projects, run again after GitHub's main moved on
-for r in praiselineup praiselineup-backend dotfiles; do publish "$r" v2; done
+for r in praiselineup praiselineup-backend; do publish "$r" v2; done
 : > "$LOG"
 bash "$ROOT/stages/projects.sh" > "$T/out" 2>&1; rc=$?
 assert_eq "$rc" 0 "a rerun of the projects stage passes"
 assert_contains "$(cat "$LOG")" "v2: ios/Tools/gate_unit_tests.sh" "the rerun's gate unit tests are GitHub's newest"
 assert_contains "$(cat "$LOG")" "v2: ios/Tools/nightly_ui_tests.sh --no-post" "and so is its trial nightly"
 assert_not_contains "$(cat "$LOG")" "v1: " "no script of the old clone runs"
-for r in praiselineup praiselineup-backend dotfiles; do
+for r in praiselineup praiselineup-backend; do
   assert_eq "$(git -C "$DEV_HOME/rojcarranza/$r" rev-parse HEAD)" "$(git -C "$T/work/$r" rev-parse HEAD)" "the $r clone is at GitHub's main"
 done
 

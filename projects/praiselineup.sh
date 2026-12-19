@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PraiseLineup: give its nightly its own Infisical login, clone it, its backend
-# and the dotfiles in the standard place, make the gate simulator and try the
+# PraiseLineup: give its nightly its own Infisical login, clone it and its backend
+# in the standard place, make the gate simulator and try the
 # checks. It never runs no-mistakes.
 # A clone already there is brought up to date with GitHub first (a clean main,
 # fast-forward only), so a rerun tries the checks and scripts of GitHub's main.
@@ -18,7 +18,6 @@ ensure_nightly_login
 
 PL="$(clone_latest rojcarranza/praiselineup)"
 clone_latest rojcarranza/praiselineup-backend > /dev/null
-clone_latest rojcarranza/dotfiles > /dev/null
 
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 cd "$PL"
