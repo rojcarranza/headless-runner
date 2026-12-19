@@ -33,8 +33,7 @@ for plist in "$HOME"/Library/LaunchAgents/com.kunchenguid.no-mistakes*.plist; do
 done
 
 # A daemon the command did not stop: one started detached when its launch agent
-# failed, or any when the command is already gone. launchctl bootout above is
-# asynchronous, so this also settles the race with the deletion below.
+# failed, or any when the command is already gone.
 pkill -u "$(id -u)" -x no-mistakes > /dev/null 2>&1 || true
 
 # The "no-mistakes" remote of every clone, where it points into ~/.no-mistakes

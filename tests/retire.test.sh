@@ -40,7 +40,7 @@ assert_eq "$rc" 0 "the stage finishes on a Mac set up with no-mistakes"
 assert_contains "$(cat "$LOG")" "no-mistakes daemon stop" "the running daemon is stopped through its own command"
 assert_contains "$(cat "$LOG")" "no-mistakes daemon stop --force" "and with --force, which it needs while a pipeline run waits"
 assert_contains "$(cat "$LOG")" "no-mistakes daemon uninstall --force" "its agent is uninstalled the same way"
-assert_contains "$(cat "$LOG")" "pkill -u" "a daemon left running is stopped by name"
+assert_contains "$(cat "$LOG")" "-x no-mistakes" "a daemon left running is stopped by name"
 [ ! -e "$HOME/.claude/skills/no-mistakes" ] && [ ! -L "$HOME/.agents/skills/no-mistakes" ] && pass "the /no-mistakes agent skill is gone from both folders" || fail "the agent skill is still there"
 assert_contains "$(cat "$LOG")" "launchctl bootout gui/" "its launch agent is unloaded"
 [ ! -e "$HOME/Library/LaunchAgents/com.kunchenguid.no-mistakes.daemon.4f3a9c1e.plist" ] && pass "its launch agent file is gone" || fail "its launch agent file is still there"
@@ -59,6 +59,6 @@ assert_eq "$(remotes rojcarranza/praiselineup)" "origin " "and leaves the clone 
 old_mac; rm "$T/bin/no-mistakes"
 bash "$ROOT/stages/retire-no-mistakes.sh" > "$T/out" 2>&1; rc=$?
 assert_eq "$rc" 0 "the stage finishes when the no-mistakes command is already gone"
-[ ! -e "$HOME/Library/LaunchAgents/com.kunchenguid.no-mistakes.daemon.4f3a9c1e.plist" ] && [ ! -e "$HOME/.no-mistakes" ] && pass "and still removes the launch agent and the folder"
-assert_contains "$(cat "$LOG")" "pkill -u" "and stops a daemon by name" || fail "something is left when the command is gone"
+[ ! -e "$HOME/Library/LaunchAgents/com.kunchenguid.no-mistakes.daemon.4f3a9c1e.plist" ] && [ ! -e "$HOME/.no-mistakes" ] && pass "and still removes the launch agent and the folder" || fail "something is left when the command is gone"
+assert_contains "$(cat "$LOG")" "-x no-mistakes" "and stops a daemon by name"
 done_tests
