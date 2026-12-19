@@ -21,7 +21,7 @@ These scripts do all of it and stop only where you must sign in.
 - **Safe to repeat** - run it again after a stop, a `git pull` or on a second Mac.
 - **Read back** - `./verify.sh` checks every setting and changes nothing.
 
-Built on [headless](https://github.com/kunchenguid/headless), [runner-up](https://github.com/kunchenguid/runner-up) and [no-mistakes](https://github.com/kunchenguid/no-mistakes) by Kun Chen.
+Built on [headless](https://github.com/kunchenguid/headless) and [runner-up](https://github.com/kunchenguid/runner-up) by Kun Chen.
 
 ## Run it
 

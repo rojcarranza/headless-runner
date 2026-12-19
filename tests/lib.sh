@@ -6,8 +6,8 @@ T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 # Stand-ins go in $T/bin. A test's PATH is that folder and $T/tools, links to
 # the real programs the tests run on purpose, and nothing else this computer
-# has: on a Mac these scripts set up, its PATH holds the real gh, runner-up,
-# no-mistakes and claude, and macOS's own folders hold launchctl and open. A
+# has: on a Mac these scripts set up, its PATH holds the real gh, runner-up
+# and claude, and macOS's own folders hold launchctl and open. A
 # program with no stand-in is then "command not found" on every computer, the
 # Linux gate's included, never the real one. A test that runs another real
 # program on purpose adds it to this list. lib/common.sh puts HR_TOOL_PATH

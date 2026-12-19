@@ -36,7 +36,7 @@ stub git 'exit 0'; stub gh 'exit 0'
 # it says what the real one says there. $T/signed-out: no sign-in anywhere.
 stub gh-axi '[ -n "${IN_SIGNED_IN_SESSION-}" ] && [ ! -e "'"$T"'/signed-out" ] && { echo "login: octo"; exit 0; }
 echo "error: \"gh: Requires authentication (HTTP 401)\""; echo "code: UNKNOWN"; exit 1'
-stub python3 'exit 0'; stub no-mistakes 'exit 0'
+stub python3 'exit 0'
 stand_in_launchctl "$T/bin"
 # The idle-sweep agent: AGENT=none is a Mac where launchd does not know it.
 mv "$T/bin/launchctl" "$T/bin/launchctl-real"
@@ -45,7 +45,8 @@ exec "$(dirname "$0")/launchctl-real" "$@"'
 # runner-up's real status lines; RESTING=1 rests the place and a job waits on the pool.
 stub runner-up 'echo "place host-1 on ${PLACE_MACHINE-builder} (host, 4 cores, 8192 MB) $([ "${RESTING-}" = 1 ] && echo "resting (agent unreachable since 2026-11-22T10:00:00Z)" || echo free)"
 echo "waiting rojcarranza/builder-app builder job-1 since 2026-11-22T10:00:00Z"'
-stub pgrep 'echo 123'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+echo 123'
 stub stat 'echo "${CONSOLE-builder}"'
 stub osascript 'exit 0'
 # headless's own verify.sh "DIR", as the pinned clone holds it; FILEVAULT=on breaks one line.
@@ -165,10 +166,12 @@ assert_contains "$out" "FAIL  baseline lists its gate command in a non-interacti
 install_baseline "$HOME"
 
 # The switched-user check must fail when the coordinator is not running.
-stub pgrep 'exit 1'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+exit 1'
 out="$(CONSOLE=guest "$ROOT/verify.sh" 2>&1)"
 assert_contains "$out" "FAIL  work still runs here" "with another user at the screen, a stopped runner-up fails the work-still-runs line"
-stub pgrep 'echo 123'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+echo 123'
 
 # After a restart the login agent must go: its file is deleted before the agent
 # is stopped, because stopping the agent ends the script.
@@ -271,9 +274,26 @@ assert_not_contains "$out" "an Infinitary window is open" "and no window means n
 out="$(AGENT=none "$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "an idle-sweep agent launchd does not know fails the run"
 assert_contains "$out" "FAIL  idle-sweep login agent is loaded" "and names the line"
+# Intent (the captain's standing direction that no-mistakes is never used): a
+# Mac that still has what no-mistakes left fails, so it is not read as set up.
+out="$("$ROOT/verify.sh" 2>&1)"
+assert_contains "$out" "ok    no-mistakes is gone" "a Mac with no no-mistakes left passes its line"
+mkdir -p "$HOME/.no-mistakes"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac that still has ~/.no-mistakes fails the run"
+assert_contains "$out" "FAIL  no-mistakes is gone" "and names the line"
+rmdir "$HOME/.no-mistakes"
+mkdir -p "$HOME/.claude/skills/no-mistakes"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac that still has the /no-mistakes agent skill fails the run"
+rmdir "$HOME/.claude/skills/no-mistakes"
+out="$(NM_RUNNING=1 "$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac with a no-mistakes process running fails the run"
+assert_contains "$out" "FAIL  no-mistakes is gone" "and names the line"
 # The real process list of a Mac with a window open: the window, and the work's two processes.
 APP="/Users/builder/Library/Application Support/infinitary/work/app/Infinitary.app/Contents/MacOS/Infinitary"
-stub pgrep 'echo 4831; echo 13009; echo 48892'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+echo 4831; echo 13009; echo 48892'
 stub ps "case \"\$*\" in
   *'-p 4831'*comm=*) echo '$APP' ;;  *'-p 4831'*args=*) echo '$APP' ;;  *'-p 4831'*lstart=*) echo 'Sat Dec  5 09:38:55 2026    ' ;;
   *'-p 13009'*comm=*) echo '$APP' ;; *'-p 13009'*args=*) echo '$APP work run' ;;

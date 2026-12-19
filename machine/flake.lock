@@ -54,22 +54,6 @@
         "type": "github"
       }
     },
-    "flake-compat_2": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1767039857,
-        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
-        "owner": "edolstra",
-        "repo": "flake-compat",
-        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
-        "type": "github"
-      },
-      "original": {
-        "owner": "edolstra",
-        "repo": "flake-compat",
-        "type": "github"
-      }
-    },
     "gh-axi": {
       "flake": false,
       "locked": {
@@ -182,22 +166,6 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1791011291,
-        "narHash": "sha256-V6OBJccNKBo/ktknxlJXZChPoI0NE2lembArBO3CE9k=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "73e728ddb6b7a12d18808f510813a13ee1fe4cce",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_3": {
-      "locked": {
         "lastModified": 1793238799,
         "narHash": "sha256-2ifGFphVlc/0FPb/ZeWRXETVb/8z7sAtohvD0S7Wahk=",
         "owner": "NixOS",
@@ -209,26 +177,6 @@
         "owner": "NixOS",
         "ref": "master",
         "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "no-mistakes": {
-      "inputs": {
-        "flake-compat": "flake-compat",
-        "nixpkgs": "nixpkgs_2"
-      },
-      "locked": {
-        "lastModified": 1793889130,
-        "narHash": "sha256-ZA6djTHHApdo1y6aQewFfajgPC1wgRRi5SoeXM0Xnis=",
-        "owner": "kunchenguid",
-        "repo": "no-mistakes",
-        "rev": "13b991eefeb618aaff699e95dcb16a358abb5fee",
-        "type": "github"
-      },
-      "original": {
-        "owner": "kunchenguid",
-        "ref": "v1.111.0",
-        "repo": "no-mistakes",
         "type": "github"
       }
     },
@@ -246,14 +194,13 @@
           "headless",
           "nixpkgs"
         ],
-        "no-mistakes": "no-mistakes",
         "runner-up": "runner-up"
       }
     },
     "runner-up": {
       "inputs": {
-        "flake-compat": "flake-compat_2",
-        "nixpkgs": "nixpkgs_3"
+        "flake-compat": "flake-compat",
+        "nixpkgs": "nixpkgs_2"
       },
       "locked": {
         "lastModified": 1794709491,

@@ -6,7 +6,7 @@
 # changes in the checkout that ran it, as with a git pull.
 #
 #   bash setup.sh            run every stage that is not done yet
-#   bash setup.sh STAGE         run one stage again (account, machine,
+#   bash setup.sh STAGE         run one stage again (account, retire-no-mistakes, machine,
 #                            claude-code, baseline, xcode, runner-up, github,
 #                            projects, idle-sweep, restart)
 #   bash setup.sh --no-restart  everything except the final restart
@@ -18,9 +18,9 @@
 # shellcheck source=lib/config.sh
 . "$HR_ROOT/lib/config.sh"
 
-STAGES=(account machine claude-code baseline xcode runner-up github projects idle-sweep restart)
+STAGES=(account retire-no-mistakes machine claude-code baseline xcode runner-up github projects idle-sweep restart)
 # Only these stages use the password; the others (claude-code, baseline, runner-up,
-# github, projects, idle-sweep) never see it: runner-up and projects run PraiseLineup's scripts
+# github, projects, idle-sweep, retire-no-mistakes) never see it: runner-up and projects run PraiseLineup's scripts
 # and the nightly.
 PASSWORD_STAGES=" account machine xcode restart "
 
