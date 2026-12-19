@@ -36,7 +36,7 @@ stub git 'exit 0'; stub gh 'exit 0'
 # it says what the real one says there. $T/signed-out: no sign-in anywhere.
 stub gh-axi '[ -n "${IN_SIGNED_IN_SESSION-}" ] && [ ! -e "'"$T"'/signed-out" ] && { echo "login: octo"; exit 0; }
 echo "error: \"gh: Requires authentication (HTTP 401)\""; echo "code: UNKNOWN"; exit 1'
-stub python3 'exit 0'; stub no-mistakes 'exit 0'
+stub python3 'exit 0'
 stand_in_launchctl "$T/bin"
 # The idle-sweep agent: AGENT=none is a Mac where launchd does not know it.
 mv "$T/bin/launchctl" "$T/bin/launchctl-real"
@@ -271,6 +271,15 @@ assert_not_contains "$out" "an Infinitary window is open" "and no window means n
 out="$(AGENT=none "$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "an idle-sweep agent launchd does not know fails the run"
 assert_contains "$out" "FAIL  idle-sweep login agent is loaded" "and names the line"
+# Intent (the captain's standing direction that no-mistakes is never used): a
+# Mac that still has what no-mistakes left fails, so it is not read as set up.
+out="$("$ROOT/verify.sh" 2>&1)"
+assert_contains "$out" "ok    no-mistakes is gone" "a Mac with no no-mistakes left passes its line"
+mkdir -p "$HOME/.no-mistakes"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac that still has ~/.no-mistakes fails the run"
+assert_contains "$out" "FAIL  no-mistakes is gone" "and names the line"
+rmdir "$HOME/.no-mistakes"
 # The real process list of a Mac with a window open: the window, and the work's two processes.
 APP="/Users/builder/Library/Application Support/infinitary/work/app/Infinitary.app/Contents/MacOS/Infinitary"
 stub pgrep 'echo 4831; echo 13009; echo 48892'

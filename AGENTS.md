@@ -17,7 +17,7 @@ The README explains how a person runs them; this file says how to change them.
   nightly's own Infisical login, which the person pastes in the `projects` stage
   and `lib/infisical.sh` keeps where PraiseLineup reads it, mode 600.
   A value of it never goes on a command line or into output.
-- Xcode's version is pinned in `pins.env`. headless, runner-up, no-mistakes, gh-axi,
+- Xcode's version is pinned in `pins.env`. headless, runner-up, gh-axi,
   chrome-devtools-axi and lavish-axi are pinned in `machine/flake.nix` and
   `machine/flake.lock`; change both together (the machine stage runs headless's
   scripts from the commit in `flake.lock`). Do not edit `machine/flake.lock` by
@@ -41,7 +41,7 @@ The README explains how a person runs them; this file says how to change them.
   cannot prove".
 - A script test runs only its stand-ins (in `$T/bin`) and the real tools
   `tests/lib.sh` lists, never the rest of the computer's PATH, where a set-up
-  Mac has the real gh, runner-up and no-mistakes.
+  Mac has the real gh and runner-up.
   A program a script calls gets a stand-in in its test; add a tool to that list
   only when a test runs the real one on purpose.
   A zsh a test starts the way sshd or Terminal does still reads the computer's

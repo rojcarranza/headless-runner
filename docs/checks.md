@@ -4,7 +4,7 @@
 It runs on Linux (with zsh) or a Mac and spends no GitHub Actions minutes.
 
 A script test sees only its stand-ins and the few real tools `tests/lib.sh` lists, never the rest of the computer's PATH.
-On a Mac these scripts set up, it therefore starts no real `gh`, `runner-up` or `no-mistakes`, and a missing stand-in fails the same way there as on Linux.
+On a Mac these scripts set up, it therefore starts no real `gh` or `runner-up`, and a missing stand-in fails the same way there as on Linux.
 
 The project follows the owner's baseline setup (`.baseline/profile.json`).
 The quick check before a push is `baseline lint .`, which runs shellcheck, ruff, the baseline's secret scan and size check, and its test searches.

@@ -13,7 +13,6 @@ in
 
   environment.systemPackages = [
     inputs.runner-up.packages.${system}.default
-    inputs.no-mistakes.packages.${system}.default
     pkgs.git
     # gh-axi runs gh underneath, so gh stays installed beside it.
     pkgs.gh
@@ -38,9 +37,8 @@ in
   # tap ships each release as it lands, while nixpkgs trails it.
   # node gives node, npm and npx, which projects' gates run (npx --yes
   # @biomejs/biome@... lint). It comes from Homebrew, not the Nix system:
-  # no-mistakes runs gate steps with the login shell's PATH, but when it cannot
-  # read that shell it falls back to its launch agent's fixed PATH, which lists
-  # /opt/homebrew/bin and not /run/current-system/sw/bin.
+  # a program that cannot read the login shell falls back to a fixed PATH,
+  # which lists /opt/homebrew/bin and not /run/current-system/sw/bin.
   homebrew = {
     enable = true;
     onActivation = {
