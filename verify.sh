@@ -67,9 +67,11 @@ baseline_gate_listed() {
   local usage
   usage="$(over_ssh baseline --help)" && grep -q '^  gate ' <<< "$usage"
 }
-# no-mistakes is retired: no command, no data folder and no launch agent left.
+# no-mistakes is retired: no command, data folder, agent skill, launch agent or process left.
 no_mistakes_gone() {
   ! command -v no-mistakes > /dev/null 2>&1 && [ ! -e "$HOME/.no-mistakes" ] \
+    && [ ! -e "$HOME/.claude/skills/no-mistakes" ] && [ ! -e "$HOME/.agents/skills/no-mistakes" ] \
+    && ! pgrep -u "$(id -u)" -x no-mistakes > /dev/null \
     && ! compgen -G "$HOME/Library/LaunchAgents/com.kunchenguid.no-mistakes*.plist" > /dev/null
 }
 # A fresh login shell of this user, as Terminal starts one: its PATH is built by
@@ -130,7 +132,7 @@ check "iPad Pro 11-inch (M5) simulator" bash -c "xcrun simctl list devices avail
 check "Rancher Desktop is installed" test -d "${HR_RANCHER_APP:-/Applications/Rancher Desktop.app}"
 for t in git gh gh-axi python3; do check "$t is present" command -v "$t"; done
 # no-mistakes is retired: the retire-no-mistakes stage removes what it left.
-check "no-mistakes is gone (not on PATH, no ~/.no-mistakes, no launch agent)" no_mistakes_gone
+check "no-mistakes is gone (not on PATH, no ~/.no-mistakes, no agent skill, no launch agent, no process)" no_mistakes_gone
 check "infisical runs by name in a fresh login shell" runs_in_login_shell infisical --version
 check "the PraiseLineup nightly's own Infisical login is in $NIGHTLY_LOGIN, mode 600" nightly_login_kept
 nightly_login_check

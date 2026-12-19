@@ -7,7 +7,7 @@
     headless.url = "github:kunchenguid/headless/e9168b7977b39c488241fbfb62bbb12268cd2862";
     nixpkgs.follows = "headless/nixpkgs";
     nix-darwin.follows = "headless/nix-darwin";
-    # These two keep their own nixpkgs: runner-up needs a newer Go than most.
+    # runner-up keeps its own nixpkgs: it needs a newer Go than most.
     runner-up.url = "github:kunchenguid/runner-up/v0.1.13";
     # Not a flake: gh-axi.nix builds it. A bump also needs a new pnpmDeps hash there.
     gh-axi = { url = "github:kunchenguid/gh-axi/gh-axi-v0.1.52"; flake = false; };

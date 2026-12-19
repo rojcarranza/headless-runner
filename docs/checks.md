@@ -37,6 +37,7 @@ They cannot prove:
 - that `rdctl shutdown` quits Rancher Desktop and its VM, and that Rancher opens hidden again on the next job's start;
 - that the pnpm-built `gh-axi`, `chrome-devtools-axi` and `lavish-axi` build for macOS and that chrome-devtools-axi starts Chrome there (nothing in the checks builds them; they only evaluate the flake);
 - that Infisical's EU cloud accepts or refuses the nightly's login as the stand-in does (the stand-in prints what Infisical printed for a made-up login);
+- that the `retire-no-mistakes` stage stops the real no-mistakes daemon (its `daemon stop --force` and `daemon uninstall --force`, and `pkill` by name) and that launchd unloads its launch agent (the checks use stand-ins that log the calls);
 - that the machine stage removes nix-darwin's old `/etc/resolver/ts.net` link, that tailscaled then writes its own file there and that Tailscale's DNS health warning clears (the checks only evaluate the flake).
 
 Only a run of `bash setup.sh` on the Air and its `verify.sh` prove that.

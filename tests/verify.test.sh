@@ -45,7 +45,8 @@ exec "$(dirname "$0")/launchctl-real" "$@"'
 # runner-up's real status lines; RESTING=1 rests the place and a job waits on the pool.
 stub runner-up 'echo "place host-1 on ${PLACE_MACHINE-builder} (host, 4 cores, 8192 MB) $([ "${RESTING-}" = 1 ] && echo "resting (agent unreachable since 2026-11-22T10:00:00Z)" || echo free)"
 echo "waiting rojcarranza/builder-app builder job-1 since 2026-11-22T10:00:00Z"'
-stub pgrep 'echo 123'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+echo 123'
 stub stat 'echo "${CONSOLE-builder}"'
 stub osascript 'exit 0'
 # headless's own verify.sh "DIR", as the pinned clone holds it; FILEVAULT=on breaks one line.
@@ -165,10 +166,12 @@ assert_contains "$out" "FAIL  baseline lists its gate command in a non-interacti
 install_baseline "$HOME"
 
 # The switched-user check must fail when the coordinator is not running.
-stub pgrep 'exit 1'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+exit 1'
 out="$(CONSOLE=guest "$ROOT/verify.sh" 2>&1)"
 assert_contains "$out" "FAIL  work still runs here" "with another user at the screen, a stopped runner-up fails the work-still-runs line"
-stub pgrep 'echo 123'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+echo 123'
 
 # After a restart the login agent must go: its file is deleted before the agent
 # is stopped, because stopping the agent ends the script.
@@ -280,9 +283,17 @@ out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "a Mac that still has ~/.no-mistakes fails the run"
 assert_contains "$out" "FAIL  no-mistakes is gone" "and names the line"
 rmdir "$HOME/.no-mistakes"
+mkdir -p "$HOME/.claude/skills/no-mistakes"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac that still has the /no-mistakes agent skill fails the run"
+rmdir "$HOME/.claude/skills/no-mistakes"
+out="$(NM_RUNNING=1 "$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac with a no-mistakes process running fails the run"
+assert_contains "$out" "FAIL  no-mistakes is gone" "and names the line"
 # The real process list of a Mac with a window open: the window, and the work's two processes.
 APP="/Users/builder/Library/Application Support/infinitary/work/app/Infinitary.app/Contents/MacOS/Infinitary"
-stub pgrep 'echo 4831; echo 13009; echo 48892'
+stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
+echo 4831; echo 13009; echo 48892'
 stub ps "case \"\$*\" in
   *'-p 4831'*comm=*) echo '$APP' ;;  *'-p 4831'*args=*) echo '$APP' ;;  *'-p 4831'*lstart=*) echo 'Sat Dec  5 09:38:55 2026    ' ;;
   *'-p 13009'*comm=*) echo '$APP' ;; *'-p 13009'*args=*) echo '$APP work run' ;;
