@@ -40,7 +40,7 @@ stub python3 'exit 0'
 stand_in_launchctl "$T/bin"
 # The idle-sweep agent: AGENT=none is a Mac where launchd does not know it.
 mv "$T/bin/launchctl" "$T/bin/launchctl-real"
-stub launchctl 'case "$*" in *com.headless-runner.idle-sweep*) [ "${AGENT-loaded}" = loaded ] || exit 113 ;; esac
+stub launchctl 'case "$*" in *com.headless-runner.idle-sweep*) [ "${AGENT-loaded}" = loaded ] || exit 113 ;; *gui/*/baseline-refresh*) [ "${REFRESH-loaded}" = loaded ] || exit 113 ;; esac
 exec "$(dirname "$0")/launchctl-real" "$@"'
 # runner-up's real status lines; RESTING=1 rests the place and a job waits on the pool.
 stub runner-up 'echo "place host-1 on ${PLACE_MACHINE-builder} (host, 4 cores, 8192 MB) $([ "${RESTING-}" = 1 ] && echo "resting (agent unreachable since 2026-11-22T10:00:00Z)" || echo free)"
@@ -274,6 +274,13 @@ assert_not_contains "$out" "an Infinitary window is open" "and no window means n
 out="$(AGENT=none "$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "an idle-sweep agent launchd does not know fails the run"
 assert_contains "$out" "FAIL  idle-sweep login agent is loaded" "and names the line"
+# Intent (the captain's words: headless-runner owns baseline's daily refresh):
+# verify.sh checks that baseline's launchd job baseline-refresh is loaded.
+out="$("$ROOT/verify.sh" 2>&1)"
+assert_contains "$out" "ok    baseline-refresh login agent is loaded" "a loaded baseline-refresh job passes its line"
+out="$(REFRESH=none "$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "a Mac whose launchd does not know baseline-refresh fails the run"
+assert_contains "$out" "FAIL  baseline-refresh login agent is loaded" "and names the line"
 # Intent (the captain's standing direction that no-mistakes is never used): a
 # Mac that still has what no-mistakes left fails, so it is not read as set up.
 out="$("$ROOT/verify.sh" 2>&1)"

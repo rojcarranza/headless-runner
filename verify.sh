@@ -155,6 +155,8 @@ check "GitHub sign-in works (runner-up needs it)" github_signed_in
 check "GitHub accepts this Mac's SSH key (clones with SSH addresses work)" github_greets
 
 check "idle-sweep login agent is loaded (closes an unused Infinitary window, stops an idle Rancher)" launchctl print "gui/$(id -u)/com.headless-runner.idle-sweep"
+# The agent is baseline's own (the baseline stage runs install.sh --schedule, which keeps one job under this label).
+check "baseline-refresh login agent is loaded (refreshes baseline daily)" launchctl print "gui/$(id -u)/baseline-refresh"
 # A note, never a failure: the sweep closes the window itself when nobody uses it.
 open_window_note() {
   local pid started
