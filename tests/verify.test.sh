@@ -274,8 +274,8 @@ assert_not_contains "$out" "an Infinitary window is open" "and no window means n
 out="$(AGENT=none "$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "an idle-sweep agent launchd does not know fails the run"
 assert_contains "$out" "FAIL  idle-sweep login agent is loaded" "and names the line"
-# Intent (the captain's words: headless-runner owns baseline's daily refresh):
-# verify.sh checks that baseline's launchd job baseline-refresh is loaded.
+# Intent (the owner's ask for a daily baseline refresh on every work computer): verify.sh checks that baseline's launchd job
+# baseline-refresh is loaded.
 out="$("$ROOT/verify.sh" 2>&1)"
 assert_contains "$out" "ok    baseline-refresh login agent is loaded" "a loaded baseline-refresh job passes its line"
 out="$(REFRESH=none "$ROOT/verify.sh" 2>&1)"; rc=$?

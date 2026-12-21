@@ -192,7 +192,7 @@ printf '%s\n' "$line" > "$HOME/.zshenv"; rm -rf "$HOME/.local"; : > "$LOG"
 bl; rc=$?
 assert_eq "$rc" 0 "a Mac without baseline gets through the baseline stage"
 assert_contains "$(cat "$LOG")" "curl -fsSL https://raw.githubusercontent.com/rojcarranza/baseline/main/install.sh" "baseline's own install script is fetched from its project"
-# Intent (the captain's words: add roj's daily refresh): the install script runs with --schedule.
+# Intent (the owner's ask for a daily baseline refresh on every work computer): the install script runs with --schedule.
 assert_contains "$(cat "$LOG")" "install.sh --schedule" "baseline's install script is asked for its daily refresh"
 assert_contains "$(ssh builder@127.0.0.1 baseline --help 2>&1)" "  gate [project]" "a non-interactive ssh baseline --help lists the gate command by name"
 bl; rc=$?
