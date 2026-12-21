@@ -4,7 +4,10 @@
 # copy of its main in ~/.baseline, the command in ~/.local/bin and the
 # /baseline skill's link in ~/.claude/skills); it is
 # fetched from GitHub each run, so a rerun brings the copy to GitHub's newest
-# main. baseline stands alone, so this stage never touches the dotfiles. The
+# main, and --schedule makes baseline's own scheduler (a launchd agent on a Mac)
+# refresh it daily, so a computer that is left alone still gets newer gate
+# fixes; the option is safe to repeat. baseline stands alone, so this stage
+# never touches the dotfiles. The
 # claude-code stage already put ~/.local/bin on PATH in ~/.zshenv, which is
 # why this stage comes after it.
 # shellcheck source=lib/common.sh
@@ -18,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/rojcarranza/baseline/main/install.s
 # Its own refusals (a copy with commits GitHub's main lacks, with changed files
 # or off main, a link that leads elsewhere) are printed as it says them, and
 # stop the stage.
-sh "$scratch/install.sh" \
+sh "$scratch/install.sh" --schedule \
   || die "baseline's install script did not finish; what it said is above. Fix that, then run bash setup.sh baseline again"
 
 # The shell an SSH command gets here: zsh -c, with sshd's short PATH (the
