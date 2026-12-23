@@ -67,6 +67,10 @@ baseline_gate_listed() {
   local usage
   usage="$(over_ssh baseline --help)" && grep -q '^  gate ' <<< "$usage"
 }
+claude_recent() {
+  local v
+  v="$("$HOME/.local/bin/claude" --version)" && version_ge "${v%% *}" "$CLAUDE_CODE_MIN"
+}
 # no-mistakes is retired: no command, data folder, agent skill, launch agent or process left.
 no_mistakes_gone() {
   ! command -v no-mistakes > /dev/null 2>&1 && [ ! -e "$HOME/.no-mistakes" ] \
@@ -141,6 +145,7 @@ check "chrome-devtools-axi runs by name in a fresh login shell" runs_in_login_sh
 check "lavish-axi runs by name in a fresh login shell" runs_in_login_shell lavish-axi --version
 check "Google Chrome is installed (chrome-devtools-axi drives it)" test -d "${HR_CHROME_APP:-/Applications/Google Chrome.app}"
 check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude" --version
+check "Claude Code is $CLAUDE_CODE_MIN or later (if not: bash setup.sh claude-code)" claude_recent
 check "claude runs by name in a non-interactive SSH command" over_ssh claude --version
 check "baseline lists its gate command in a non-interactive SSH command" baseline_gate_listed
 check "DEV_HOME is set to $DEV_HOME in ~/.zprofile" grep -qxF "export DEV_HOME=\"$DEV_HOME\"" "$HOME/.zprofile"

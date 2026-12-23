@@ -128,7 +128,7 @@ stub open 'exit 0'; rm -rf "$HOME/.rd"
 
 # --- claude-code (the captain): a Mac set up by these scripts gets Claude Code,
 # and claude answers by name in a non-interactive SSH command
-V=2.1.330 # the version Anthropic's installer installed when this test was written
+V=2.1.357 # the version Anthropic's installer installed when this test was written
 { echo 'echo "Setting up Claude Code..."'; declare -f install_claude_native
   printf 'install_claude_native "$HOME" %s\necho "Installation complete!"\n' "$V"; } > "$T/install.sh"
 # An installer that put claude where Infinitary does not look.
@@ -155,6 +155,18 @@ cc; rc=$?
 assert_eq "$rc" 0 "a second run passes"
 assert_eq "$(cat "$LOG")" "" "and installs nothing again"
 cmp -s "$HOME/.zshenv" "$T/zshenv" && pass "and leaves ~/.zshenv as it was" || fail "a second run changed ~/.zshenv"
+
+# Intent (filed task, issue #53): a Mac left on an old Claude Code, which does
+# not list the newest models, is updated by running the stage again. 2.1.331 is
+# what that Mac reported.
+install_claude_native "$HOME" 2.1.331
+cc; rc=$?
+assert_eq "$rc" 0 "a Mac with an old Claude Code gets through the claude-code stage"
+assert_eq "$("$HOME/.local/bin/claude" --version)" "$V (Claude Code)" "and is updated to the installer's newer one"
+install_claude_native "$HOME" 2.1.331
+INSTALLER="$T/install-elsewhere.sh" cc && fail "an installer that leaves the old Claude Code stops the stage" || pass "an installer that leaves the old Claude Code stops the stage"
+assert_contains "$(cat "$T/out")" "is still 2.1.331" "and names the version left"
+install_claude_native "$HOME" "$V"
 
 printf 'export EDITOR=nvim' > "$HOME/.zshenv"
 cc

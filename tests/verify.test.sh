@@ -56,7 +56,7 @@ printf '#!/bin/sh\necho "ok    read with $1"\necho "ok    password sign-in refus
 export HR_RANCHER_APP="$T/rancher" HR_CHROME_APP="$T/chrome"
 mkdir -p "$T/chrome"
 # Claude Code as the claude-code stage leaves it, and SSH commands run as sshd runs them.
-install_claude_native "$HOME" 2.1.330
+install_claude_native "$HOME" 2.1.357
 # baseline as its install script leaves it, with a gate command.
 install_baseline "$HOME"
 # infisical and npx as Homebrew links them, printing what 0.45.15 and npm 11.6.2 print, and
@@ -155,6 +155,13 @@ write_zshenv
 mv "$HOME/.local" "$T/local"
 assert_contains "$("$ROOT/verify.sh" 2>&1)" "FAIL  Claude Code is installed at ~/.local/bin/claude" "no Claude Code fails its line"
 mv "$T/local" "$HOME/.local"
+# Intent (filed task, issue #53): a Claude Code too old to list the newest
+# models fails verify.sh. 2.1.331 is what such a Mac reported.
+install_claude_native "$HOME" 2.1.331
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "an old Claude Code fails the run"
+assert_contains "$out" "FAIL  Claude Code is 2.1.357 or later" "and names the line"
+install_claude_native "$HOME" 2.1.357
 
 # Intent (the captain's goal: baseline gate exists on the computer): a baseline
 # whose usage lists no gate command fails its line, though it prints that usage

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Stage claude-code: Claude Code, which Infinitary runs its work with on this
 # Mac and does not bring. Anthropic's native installer puts it at
-# ~/.local/bin/claude, and that build keeps itself up to date, so no version
-# is pinned (pins.env). A non-interactive SSH command reads no profile but
+# ~/.local/bin/claude. No version is pinned, only a minimum (pins.env): an
+# older one gets the installer again, which brings the newest. A non-interactive SSH command reads no profile but
 # ~/.zshenv, so ~/.local/bin goes on PATH there, or claude is not found by
 # name. Signing it in to Claude stays yours, through Infinitary's setup card.
 # shellcheck source=lib/common.sh
@@ -10,13 +10,17 @@
 require_apple_silicon_mac
 
 CLAUDE="$HOME/.local/bin/claude"
-if [ ! -x "$CLAUDE" ]; then
-  say "installing Claude Code with Anthropic's native installer"
+# --version prints "2.1.357 (Claude Code)"; nothing when it cannot run.
+claude_version() { "$CLAUDE" --version 2> /dev/null | awk '{ print $1; exit }'; }
+if ! version_ge "$(claude_version || true)" "$CLAUDE_CODE_MIN"; then
+  say "installing Claude Code $CLAUDE_CODE_MIN or later with Anthropic's native installer"
   curl -fsSL https://claude.ai/install.sh | bash \
     || die "Claude Code did not install; check the internet connection, then run bash setup.sh claude-code again"
 fi
 "$CLAUDE" --version > /dev/null 2>&1 \
   || die "Claude Code does not answer at $CLAUDE, where Infinitary looks for it; remove it if it is there, then run bash setup.sh claude-code again"
+version_ge "$(claude_version)" "$CLAUDE_CODE_MIN" \
+  || die "Claude Code at $CLAUDE is still $(claude_version), older than $CLAUDE_CODE_MIN; remove it, then run bash setup.sh claude-code again"
 
 # The installer's own PATH line, once, on a line of its own.
 # shellcheck disable=SC2016 # written as is; zsh expands it

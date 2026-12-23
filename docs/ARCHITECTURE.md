@@ -9,12 +9,13 @@ Kun's write-up of the approach is the reason the setup is layered this way: a sm
 
 ## Versions
 
-Versions are in `machine/flake.nix` with `machine/flake.lock` (headless, runner-up, gh-axi, chrome-devtools-axi, lavish-axi), `machine/chrome-devtools-mcp.nix` (the browser engine chrome-devtools-axi drives, in place of npx's newest) and `pins.env` (Xcode).
+Versions are in `machine/flake.nix` with `machine/flake.lock` (headless, runner-up, gh-axi, chrome-devtools-axi, lavish-axi), `machine/chrome-devtools-mcp.nix` (the browser engine chrome-devtools-axi drives, in place of npx's newest) and `pins.env` (Xcode, and Claude Code's minimum).
 chrome-devtools-axi, its engine and lavish-axi stay at the versions the dotfiles pin on the person's own Mac.
 
 Some tools are left unpinned:
 
 - Claude Code: Anthropic's native build keeps itself up to date.
+  `pins.env` sets only a minimum, the first release that lists the newest models; the `claude-code` stage runs the installer again for an older one.
 - The Infisical CLI comes from Infisical's own Homebrew tap, because nixpkgs trails its releases.
 - Node.js comes from Homebrew, because Homebrew's folder, unlike the Nix system's, stays on the fallback PATH a program uses when it cannot read the login shell.
   A Mac keeps the version it first installed.

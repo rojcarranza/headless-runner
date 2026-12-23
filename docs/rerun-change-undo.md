@@ -11,6 +11,7 @@
   So does the first one on a Mac whose `machine` stage ran before markers named their checkout.
   After `bash setup.sh machine` in the clone, later changes apply by themselves.
 - A change to another stage that is already done reaches it with `git pull`, then that stage by name: `bash setup.sh STAGE`.
+  `./verify.sh` fails a Claude Code older than the minimum in `pins.env`; `bash setup.sh claude-code` updates it.
 - `machines/<name>.json` holds one computer's public settings (user, host name, public SSH keys, auto sign-in).
   Edit it, then `bash setup.sh machine`; `bash setup.sh` alone does not look for a settings edit.
   The checkout that first runs the `machine` stage makes it, the `runner-up` stage copies it to the clone, and `.gitignore` keeps it out of git, as it does `keys/*.pub`.
