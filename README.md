@@ -82,7 +82,8 @@ runner-up check-config      # check an app's workflow setup
 
 ## Contributing
 
-Run `./scripts/check.sh` before a push: it runs the lint, the secret scan, the size check and the script tests in about 30 seconds.
+Once per clone, run `git config core.hooksPath .githooks`: the push hook then runs the lint, the secret scan and the size check.
+Run `./scripts/check.sh` before a push too: it adds the script tests and the flake evaluation, in a few minutes at most.
 See [Checks](docs/checks.md) and `AGENTS.md`.
 
 ## License

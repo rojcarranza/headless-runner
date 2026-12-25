@@ -54,18 +54,11 @@ runner_up_place_ok() {
 }
 # A non-interactive SSH command, by key against the host key headless pinned,
 # the way headless's own scripts sign in here: its zsh reads only ~/.zshenv,
-# so claude and baseline answer by name only through the claude-code stage's
-# PATH line.
+# so claude answers by name only through the claude-code stage's PATH line.
 over_ssh() {
   ssh -o "UserKnownHostsFile=\"$HR_CONFIG/known_hosts\"" -o StrictHostKeyChecking=yes \
     -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o ConnectTimeout=15 \
     "$HR_NAME@127.0.0.1" "$@"
-}
-# baseline prints its usage and exits 0 for any --help, so the gate command is
-# read from its line in that usage.
-baseline_gate_listed() {
-  local usage
-  usage="$(over_ssh baseline --help)" && grep -q '^  gate ' <<< "$usage"
 }
 claude_recent() {
   local v
@@ -156,7 +149,6 @@ check "Google Chrome is installed (chrome-devtools-axi drives it)" test -d "${HR
 check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude" --version
 check "Claude Code is $CLAUDE_CODE_MIN or later (if not: bash setup.sh claude-code)" claude_recent
 check "claude runs by name in a non-interactive SSH command" over_ssh claude --version
-check "baseline lists its gate command in a non-interactive SSH command" baseline_gate_listed
 cargo_checks
 check "DEV_HOME is set to $DEV_HOME in ~/.zprofile" grep -qxF "export DEV_HOME=\"$DEV_HOME\"" "$HOME/.zprofile"
 # Every clone sits at ~/Dev/github.com/<owner>/<repo>.
@@ -170,8 +162,6 @@ check "GitHub sign-in works (runner-up needs it)" github_signed_in
 check "GitHub accepts this Mac's SSH key (clones with SSH addresses work)" github_greets
 
 check "idle-sweep login agent is loaded (closes an unused Infinitary window, stops an idle Rancher)" launchctl print "gui/$(id -u)/com.headless-runner.idle-sweep"
-# The agent is baseline's own (the baseline stage runs install.sh --schedule, which keeps one job under this label).
-check "baseline-refresh login agent is loaded (refreshes baseline daily)" launchctl print "gui/$(id -u)/baseline-refresh"
 links_to() { [ -L "$1" ] && [ "$1" -ef "$2" ]; }
 SKILLS="$(clone_path rojcarranza/skills)"
 for l in .claude/skills/new-project .agents/skills/new-project; do

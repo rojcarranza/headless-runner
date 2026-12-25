@@ -40,7 +40,7 @@ stub python3 'exit 0'
 stand_in_launchctl "$T/bin"
 # The idle-sweep agent: AGENT=none is a Mac where launchd does not know it.
 mv "$T/bin/launchctl" "$T/bin/launchctl-real"
-stub launchctl 'case "$*" in *com.headless-runner.idle-sweep*) [ "${AGENT-loaded}" = loaded ] || exit 113 ;; *gui/*/baseline-refresh*) [ "${REFRESH-loaded}" = loaded ] || exit 113 ;; esac
+stub launchctl 'case "$*" in *com.headless-runner.idle-sweep*) [ "${AGENT-loaded}" = loaded ] || exit 113 ;; esac
 exec "$(dirname "$0")/launchctl-real" "$@"'
 # runner-up's real status lines; RESTING=1 rests the place and a job waits on the pool.
 stub runner-up 'echo "place host-1 on ${PLACE_MACHINE-builder} (host, 4 cores, 8192 MB) $([ "${RESTING-}" = 1 ] && echo "resting (agent unreachable since 2026-11-22T10:00:00Z)" || echo free)"
@@ -65,8 +65,6 @@ export HR_RANCHER_APP="$T/rancher" HR_CHROME_APP="$T/chrome"
 mkdir -p "$T/chrome"
 # Claude Code as the claude-code stage leaves it, and SSH commands run as sshd runs them.
 install_claude_native "$HOME" 2.1.357
-# baseline as its install script leaves it, with a gate command.
-install_baseline "$HOME"
 # infisical and npx as Homebrew links them, printing what 0.45.15 and npm 11.6.2 print, and
 # chrome-devtools-axi as the Nix system links it, printing what 0.1.46 prints.
 # A shell's PATH comes from nix-darwin's /etc/zshenv, which lists the Nix
@@ -79,7 +77,7 @@ mkdir -p "$T/homebrew/bin" "$T/system/bin"
 # The nightly's login, with a client id and secret shaped as Infisical makes
 # them, made up for this test, and an Infisical that accepts only them.
 ID=59aaeb64-a218-419c-abf7-1b2074bf15a6
-SECRET=8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d # baseline:allow-secret: a fixture client secret, never a real one
+SECRET=8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d # a fixture client secret, never a real one
 stand_in_infisical "$T/homebrew/bin" "$ID" "$SECRET"
 export HR_NIGHTLY_LOGIN="$HOME/Library/Application Support/PraiseLineup/nightly/infisical-identity"
 mkdir -p "$(dirname "$HR_NIGHTLY_LOGIN")"
@@ -170,15 +168,6 @@ out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "an old Claude Code fails the run"
 assert_contains "$out" "FAIL  Claude Code is 2.1.357 or later" "and names the line"
 install_claude_native "$HOME" 2.1.357
-
-# Intent (the captain's goal: baseline gate exists on the computer): a baseline
-# whose usage lists no gate command fails its line, though it prints that usage
-# and exits 0 for --help.
-install_baseline "$HOME" nogate
-out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
-assert_eq "$rc" 1 "a Mac whose baseline lists no gate command fails the run"
-assert_contains "$out" "FAIL  baseline lists its gate command in a non-interactive SSH command" "and names the line"
-install_baseline "$HOME"
 
 # Intent (the captain: fix both Macs): where Rust is in ~/.cargo/bin, cargo and
 # cargo-clippy answer by name in a non-interactive SSH command.
@@ -305,13 +294,6 @@ assert_not_contains "$out" "an Infinitary window is open" "and no window means n
 out="$(AGENT=none "$ROOT/verify.sh" 2>&1)"; rc=$?
 assert_eq "$rc" 1 "an idle-sweep agent launchd does not know fails the run"
 assert_contains "$out" "FAIL  idle-sweep login agent is loaded" "and names the line"
-# Intent (the owner's ask for a daily baseline refresh on every work computer): verify.sh checks that baseline's launchd job
-# baseline-refresh is loaded.
-out="$("$ROOT/verify.sh" 2>&1)"
-assert_contains "$out" "ok    baseline-refresh login agent is loaded" "a loaded baseline-refresh job passes its line"
-out="$(REFRESH=none "$ROOT/verify.sh" 2>&1)"; rc=$?
-assert_eq "$rc" 1 "a Mac whose launchd does not know baseline-refresh fails the run"
-assert_contains "$out" "FAIL  baseline-refresh login agent is loaded" "and names the line"
 # Intent (the captain's standing direction that no-mistakes is never used): a
 # Mac that still has what no-mistakes left fails, so it is not read as set up.
 out="$("$ROOT/verify.sh" 2>&1)"

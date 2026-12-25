@@ -7,7 +7,7 @@
 #
 #   bash setup.sh            run every stage that is not done yet
 #   bash setup.sh STAGE         run one stage again (account, retire-no-mistakes, machine,
-#                            claude-code, cargo-path, baseline, skills, xcode, runner-up,
+#                            claude-code, cargo-path, skills, xcode, runner-up,
 #                            github, projects, idle-sweep, restart)
 #   bash setup.sh --no-restart  everything except the final restart
 #   bash setup.sh --list        show the stages and which are done
@@ -19,7 +19,7 @@
 # shellcheck source=lib/config.sh
 . "$HR_ROOT/lib/config.sh"
 
-STAGES=(account retire-no-mistakes machine claude-code cargo-path baseline skills xcode runner-up github projects idle-sweep restart)
+STAGES=(account retire-no-mistakes machine claude-code cargo-path skills xcode runner-up github projects idle-sweep restart)
 # Only these stages use the password; the others never see it, among them
 # projects, which runs PraiseLineup's scripts and the nightly.
 PASSWORD_STAGES=" account machine xcode restart "

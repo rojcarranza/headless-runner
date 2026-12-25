@@ -16,7 +16,7 @@ DIR="$(dirname "$HR_NIGHTLY_LOGIN")"
 mkdir -p "$HOME"
 # A client id and client secret shaped as Infisical makes them (a UUID; 64 hex digits), made up for this test.
 ID=59aaeb64-a218-419c-abf7-1b2074bf15a6
-SECRET=8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d # baseline:allow-secret: a fixture client secret, never a real one
+SECRET=8076819dd5b3e955b348b274a98bff9e19a5027fc558965956b3d16d1f87709d # a fixture client secret, never a real one
 stand_in_infisical "$T/bin" "$ID" "$SECRET"
 # The person types LINE... at the terminal.
 types() { printf '%s\n' "$@" > "$HR_TTY"; }

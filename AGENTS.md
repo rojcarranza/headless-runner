@@ -30,15 +30,15 @@ The README explains how a person runs them; this file says how to change them.
   install them with npx or a tool's own `update` or `setup` command.
 - Plain `gh` stays only for `gh auth login` and `gh auth setup-git`, which
   gh-axi has no command for; every other GitHub call goes through `gh-axi`.
-- The quick check is `baseline lint .`: shellcheck and ruff (ruff from the
-  machine flake's nixpkgs), the secret scan, the size check and the test
-  searches, with today's findings listed in `.baseline-lint-known`.
 - `./scripts/check.sh` is the full run: `bash -n`, shellcheck, the secret scan, the
-  size check (`scripts/size-check.py`, which reads `.baseline-long-files`), the
-  script tests in `tests/` (stand-ins print what macOS prints) and the machine
-  flake evaluating for `aarch64-darwin`. It runs on Linux (with zsh). What only
-  a run on a real Mac proves is listed in `docs/checks.md` under "What the checks
-  cannot prove".
+  size check (`scripts/size-check.py`), ruff (from the machine flake's nixpkgs),
+  the script tests in `tests/` (stand-ins print what macOS prints) and the machine
+  flake evaluating for `aarch64-darwin`. It runs on Linux (with zsh) and needs Nix.
+  What only a run on a real Mac proves is listed in `docs/checks.md` under "What
+  the checks cannot prove".
+- `.githooks/pre-push` runs `./scripts/check.sh --quick` (everything before the
+  script tests) on each pushed commit. Turn it on once per clone with
+  `git config core.hooksPath .githooks`.
 - A script test runs only its stand-ins (in `$T/bin`) and the real tools
   `tests/lib.sh` lists, never the rest of the computer's PATH, where a set-up
   Mac has the real gh and runner-up.
@@ -47,14 +47,11 @@ The README explains how a person runs them; this file says how to change them.
   A zsh a test starts the way sshd or Terminal does still reads the computer's
   `/etc/zshenv`, so a command that shell runs must be found first in a folder
   the test's `~/.zshenv` puts on PATH.
-- The gate runs the quick check as its lint and `./scripts/check.sh` as its tests.
-<!-- baseline:start v3 - kept current by baseline -->
+
 ## Working rules
+
 - Find or create the issue first. Name the branch `<type>/<short-topic>`.
-- Run `baseline gate`, then `git push origin <branch>`.
+- Run `./scripts/check.sh`, then `git push origin <branch>`.
 - Secrets live in Infisical. Never commit one or put one on a command line.
 - No code file over 1,000 lines.
 - Keep the README and documents current in the same pull request.
-- Read VISION.md before judging what is worth building, once it exists.
-- Write and fix tests by the test rules in `~/.baseline/rules/test-rules.md`.
-<!-- baseline:end -->
