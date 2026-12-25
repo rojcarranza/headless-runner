@@ -165,9 +165,9 @@ check "baseline-refresh login agent is loaded (refreshes baseline daily)" launch
 links_to() { [ -L "$1" ] && [ "$1" -ef "$2" ]; }
 SKILLS="$(clone_path rojcarranza/skills)"
 for l in .claude/skills/new-project .agents/skills/new-project; do
-  check "~/$l links to the skills clone (if not: bash setup.sh skills)" links_to "$HOME/$l" "$SKILLS/skills/new-project"
+  check "the link ~/$l leads into the skills clone (if not: bash setup.sh skills)" links_to "$HOME/$l" "$SKILLS/skills/new-project"
 done
-check "~/.claude/commands/firstmate.md links to the skills clone (if not: bash setup.sh skills)" \
+check "the link ~/.claude/commands/firstmate.md leads into the skills clone (if not: bash setup.sh skills)" \
   links_to "$HOME/.claude/commands/firstmate.md" "$SKILLS/commands/firstmate.md"
 
 # A note, never a failure: the sweep closes the window itself when nobody uses it.

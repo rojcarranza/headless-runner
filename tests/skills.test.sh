@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2015 # pass/fail helpers never fail
+# shellcheck disable=SC2015,SC2016 # pass/fail helpers never fail; stand-ins are single-quoted on purpose
 # Intent (the captain's filed task): a headless-runner stage clones
 # rojcarranza/skills with clone_latest, links skills/new-project into
 # ~/.claude/skills and ~/.agents/skills and commands/firstmate.md into
@@ -33,7 +33,7 @@ clone="$DEV_HOME/rojcarranza/skills"
 links=("$HOME/.claude/skills/new-project" "$HOME/.agents/skills/new-project" "$HOME/.claude/commands/firstmate.md")
 targets=("$clone/skills/new-project" "$clone/skills/new-project" "$clone/commands/firstmate.md")
 # verify.sh checks far more than this stage sets; only the link lines are read.
-link_lines() { bash "$ROOT/verify.sh" 2> /dev/null | grep 'links to the skills clone'; }
+link_lines() { bash "$ROOT/verify.sh" 2> /dev/null | grep 'leads into the skills clone'; }
 
 setup; rc=$?
 assert_eq "$rc" 0 "bash setup.sh skills finishes with no password and no terminal"
@@ -51,9 +51,9 @@ assert_eq "$(cat "${links[2]}")" 'v2 $ARGUMENTS' "and so is the command"
 rm "${links[0]}" "${links[2]}"
 mkdir "${links[0]}"; echo mine > "${links[2]}"
 out="$(link_lines)"
-assert_contains "$out" "FAIL  ~/.claude/skills/new-project links" "verify.sh fails a folder in the skill's place"
-assert_contains "$out" "ok    ~/.agents/skills/new-project links" "while the other skill link still passes"
-assert_contains "$out" "FAIL  ~/.claude/commands/firstmate.md links" "and fails a file in the command's place"
+assert_contains "$out" "FAIL  the link ~/.claude/skills/new-project leads" "verify.sh fails a folder in the skill's place"
+assert_contains "$out" "ok    the link ~/.agents/skills/new-project leads" "while the other skill link still passes"
+assert_contains "$out" "FAIL  the link ~/.claude/commands/firstmate.md leads" "and fails a file in the command's place"
 setup && fail "something else at a link's path stops the stage" || pass "something else at a link's path stops the stage"
 assert_contains "$(cat "$T/out")" "${links[0]} is already there" "and the stop names it"
 [ -d "${links[0]}" ] && [ ! -L "${links[0]}" ] && [ -z "$(ls -A "${links[0]}")" ] && pass "and it is left as it was" || fail "the folder was changed"
