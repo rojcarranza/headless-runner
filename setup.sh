@@ -7,21 +7,21 @@
 #
 #   bash setup.sh            run every stage that is not done yet
 #   bash setup.sh STAGE         run one stage again (account, retire-no-mistakes, machine,
-#                            claude-code, baseline, xcode, runner-up, github,
-#                            projects, idle-sweep, restart)
+#                            claude-code, baseline, skills, xcode, runner-up,
+#                            github, projects, idle-sweep, restart)
 #   bash setup.sh --no-restart  everything except the final restart
 #   bash setup.sh --list        show the stages and which are done
 #
-# The password is asked once, hidden, and lives only in this run's memory.
+# The password is asked once, hidden, and lives only in this run's memory. One
+# stage that does not use it runs without asking, as over SSH.
 # shellcheck source=lib/common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 # shellcheck source=lib/config.sh
 . "$HR_ROOT/lib/config.sh"
 
-STAGES=(account retire-no-mistakes machine claude-code baseline xcode runner-up github projects idle-sweep restart)
-# Only these stages use the password; the others (claude-code, baseline, runner-up,
-# github, projects, idle-sweep, retire-no-mistakes) never see it: runner-up and projects run PraiseLineup's scripts
-# and the nightly.
+STAGES=(account retire-no-mistakes machine claude-code baseline skills xcode runner-up github projects idle-sweep restart)
+# Only these stages use the password; the others never see it, among them
+# projects, which runs PraiseLineup's scripts and the nightly.
 PASSWORD_STAGES=" account machine xcode restart "
 
 usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
@@ -77,7 +77,7 @@ elif stage_done machine && changed="$(machine_changes)" && [ -n "$changed" ]; th
   say "machine/ changed since the machine stage last ran ($changed); running it again"
   stage_clear machine
 fi
-need_password
+if [ -z "$want" ] || [[ "$PASSWORD_STAGES" == *" $want "* ]]; then need_password; fi
 
 for s in "${STAGES[@]}"; do
   [ -z "$want" ] || [ "$s" = "$want" ] || continue

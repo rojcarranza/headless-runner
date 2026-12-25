@@ -4,6 +4,11 @@
 # one computer. The name comes from the user running them.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-hits="$(cd "$ROOT" && grep -rniE 'thirdmate|secondmate|firstmate|macbook' setup.sh verify.sh stages projects lib machine scripts launchd .github || true)"
+# /firstmate and its file are the skills repository's command, not a computer,
+# so only those two spellings are taken out before the search.
+NAMES='thirdmate|secondmate|firstmate|macbook'
+hits="$(cd "$ROOT" && grep -rniE "$NAMES" setup.sh verify.sh stages projects lib machine scripts launchd .github \
+  | sed -E -e 's#commands/firstmate\.md##g' -e 's#(^|[[:space:]])/firstmate([[:space:]]|$)#\1\2#g' \
+  | grep -iE "$NAMES" || true)"
 assert_eq "$hits" "" "no script, flake or workflow names a computer"
 done_tests
