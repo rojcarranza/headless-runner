@@ -30,6 +30,7 @@ They cannot prove:
 - that Anthropic's installer and macOS's own SSH and zsh do what the `claude-code` stage expects;
 - that baseline's own install script leaves a `baseline` that lists its `gate` command in an SSH command, and that its `--schedule` loads the `baseline-refresh` job into launchd (replacing one already loaded) and the daily refresh runs, as the `baseline` stage expects;
 - that Rancher Desktop opens on its first start (macOS may ask for one click) and then makes its `docker` command;
+- that Claude Code lists the skill and the command the `skills` stage links (the checks read the links, and never start Claude Code);
 - that GitHub greets this Mac's SSH key in the `github` stage;
 - that a one-shot login agent started from an SSH session reads gh's sign-in from the keychain (the GitHub sign-in check relies on it);
 - that SIGTERM closes the real Infinitary window;

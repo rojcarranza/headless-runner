@@ -14,6 +14,7 @@ chrome-devtools-axi, its engine and lavish-axi stay at the versions the dotfiles
 
 Some tools are left unpinned:
 
+- The owner's `skills` repository: the `skills` stage links its newest `main`, so the skill and the command stay the same as on the owner's other computers.
 - Claude Code: Anthropic's native build keeps itself up to date.
   `pins.env` sets only a minimum, the first release that lists the newest models; the `claude-code` stage runs the installer again for an older one.
 - The Infisical CLI comes from Infisical's own Homebrew tap, because nixpkgs trails its releases.

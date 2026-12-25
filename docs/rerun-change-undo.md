@@ -29,4 +29,5 @@
   - Stop baseline's daily refresh with `sh ~/.baseline/install.sh --unschedule`.
   - Remove baseline with `rm -rf ~/.baseline ~/.local/bin/baseline ~/.claude/skills/baseline`.
   - To take the key back, delete it by this Mac's name on GitHub's SSH keys page and remove the `github.com` lines from `~/.ssh/known_hosts`.
+  - Remove the skill and the command with `rm ~/.claude/skills/new-project ~/.agents/skills/new-project ~/.claude/commands/firstmate.md` (links only; the clone stays).
   - Delete the user in System Settings to remove everything it owns.

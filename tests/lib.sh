@@ -13,7 +13,7 @@ trap 'rm -rf "$T"' EXIT
 # program on purpose adds it to this list. lib/common.sh puts HR_TOOL_PATH
 # first in place of the Mac's Nix and Homebrew tool folders.
 mkdir -p "$T/bin" "$T/tools"
-for t in awk basename bash cat chmod cmp cp cut dirname env git grep head id jq ln ls mkdir mktemp mv \
+for t in awk basename bash cat chmod cmp cp cut dirname env git grep head id jq ln ls mkdir mktemp mv readlink \
   nix python3 rm rmdir sed seq sh shellcheck sleep sort ssh-keygen tail tar touch tr wc zsh; do
   p="$(type -P "$t")" && ln -s "$p" "$T/tools/$t"
 done

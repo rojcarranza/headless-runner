@@ -162,6 +162,14 @@ check "GitHub accepts this Mac's SSH key (clones with SSH addresses work)" githu
 check "idle-sweep login agent is loaded (closes an unused Infinitary window, stops an idle Rancher)" launchctl print "gui/$(id -u)/com.headless-runner.idle-sweep"
 # The agent is baseline's own (the baseline stage runs install.sh --schedule, which keeps one job under this label).
 check "baseline-refresh login agent is loaded (refreshes baseline daily)" launchctl print "gui/$(id -u)/baseline-refresh"
+links_to() { [ -L "$1" ] && [ "$1" -ef "$2" ]; }
+SKILLS="$(clone_path rojcarranza/skills)"
+for l in .claude/skills/new-project .agents/skills/new-project; do
+  check "~/$l links to the skills clone (if not: bash setup.sh skills)" links_to "$HOME/$l" "$SKILLS/skills/new-project"
+done
+check "~/.claude/commands/firstmate.md links to the skills clone (if not: bash setup.sh skills)" \
+  links_to "$HOME/.claude/commands/firstmate.md" "$SKILLS/commands/firstmate.md"
+
 # A note, never a failure: the sweep closes the window itself when nobody uses it.
 open_window_note() {
   local pid started

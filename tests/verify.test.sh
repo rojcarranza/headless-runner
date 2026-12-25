@@ -53,6 +53,14 @@ stub osascript 'exit 0'
 HV="$DEV_HOME/kunchenguid/headless/skills/headless/scripts/mac/verify.sh"
 mkdir -p "$(dirname "$HV")" "$T/rancher" "$HOME/Library/LaunchAgents"
 printf '#!/bin/sh\necho "ok    read with $1"\necho "ok    password sign-in refused (key only)"\nif [ "${FILEVAULT-off}" = on ]; then echo "FAIL  FileVault off (needed for automatic sign-in) (found true, want false)"; else echo "ok    FileVault off (needed for automatic sign-in)"; fi\n' > "$HV"
+# The skill and command links as the skills stage leaves them (skills.test.sh
+# runs that stage and owns what verify.sh says of them).
+mkdir -p "$DEV_HOME/rojcarranza/skills/skills/new-project" "$DEV_HOME/rojcarranza/skills/commands" \
+  "$HOME/.claude/skills" "$HOME/.claude/commands" "$HOME/.agents/skills"
+: > "$DEV_HOME/rojcarranza/skills/commands/firstmate.md"
+ln -s "$DEV_HOME/rojcarranza/skills/skills/new-project" "$HOME/.claude/skills/new-project"
+ln -s "$DEV_HOME/rojcarranza/skills/skills/new-project" "$HOME/.agents/skills/new-project"
+ln -s "$DEV_HOME/rojcarranza/skills/commands/firstmate.md" "$HOME/.claude/commands/firstmate.md"
 export HR_RANCHER_APP="$T/rancher" HR_CHROME_APP="$T/chrome"
 mkdir -p "$T/chrome"
 # Claude Code as the claude-code stage leaves it, and SSH commands run as sshd runs them.
