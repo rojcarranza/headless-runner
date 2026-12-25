@@ -1,8 +1,43 @@
 #!/bin/sh
-# baseline shim: the hook itself lives in the baseline copy on this computer.
-hook="${BASELINE_HOME:-$HOME/.baseline}/hooks/pre-push"
-if [ ! -x "$hook" ]; then
-  echo "baseline: $hook is missing. Run: baseline doctor" >&2
+# Refuses a push to any remote but origin and any branch not named <type>/<topic> or tmp/<topic>,
+# then runs the quick checks on each pushed commit.
+# Git passes the remote name as $1 and one line per ref on stdin. Enable once per clone:
+#   git config core.hooksPath .githooks
+[ "$1" = origin ] || {
+  echo "pre-push: push to '$1' refused; push to origin." >&2
   exit 1
-fi
-exec "$hook" "$@"
+}
+pattern='^refs/heads/(feat|fix|chore|test|refactor|docs|perf|ci|build|inf|tmp)/[a-z0-9][a-z0-9._-]*$'
+zero=0000000000000000000000000000000000000000
+top=$(git rev-parse --show-toplevel) || exit 1
+# Git gives a hook variables such as GIT_DIR, which would point the git calls made
+# in the temporary clone back at this repository.
+# shellcheck disable=SC2046 # one variable name per word
+unset $(git rev-parse --local-env-vars)
+copies=$(mktemp -d) || exit 1
+trap 'rm -rf "$copies"' EXIT
+status=0
+n=0
+while read -r _ local_sha remote_ref _; do
+  [ "$local_sha" = "$zero" ] && continue
+  if ! printf '%s\n' "$remote_ref" | grep -Eq "$pattern"; then
+    echo "pre-push: branch '$remote_ref' must be named <type>/<topic> (feat, fix, chore, test, refactor, docs, perf, ci, build, inf or tmp)" >&2
+    status=1
+    continue
+  fi
+  case $remote_ref in refs/heads/tmp/*) continue ;; esac
+  # origin/HEAD is unset where the repository was not cloned, so origin/main backs it up.
+  git merge-base --is-ancestor "$local_sha" origin/HEAD 2> /dev/null && continue
+  git merge-base --is-ancestor "$local_sha" origin/main 2> /dev/null && continue
+  # A clone of the pushed commit, so uncommitted and ignored files neither pass nor
+  # fail the push. The size check needs a git working copy, so an archive would not do.
+  n=$((n + 1))
+  # stdin holds the remaining refs, so nothing here may read it.
+  if ! { git clone --quiet --shared --no-checkout "$top" "$copies/$n" \
+    && git -C "$copies/$n" checkout --quiet --detach "$local_sha" \
+    && "$copies/$n/scripts/check.sh" --quick; } < /dev/null >&2; then
+    echo "pre-push: checks failed for '$remote_ref'" >&2
+    status=1
+  fi
+done
+exit $status

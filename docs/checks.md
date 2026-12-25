@@ -1,24 +1,28 @@
 # Checks
 
-`./scripts/check.sh` is the full run: `bash -n`, shellcheck, a secret scan, a size check, the script tests in `tests/` and the flake evaluating for an Apple silicon Mac.
-It runs on Linux (with zsh) or a Mac and spends no GitHub Actions minutes.
+`./scripts/check.sh` is the full run: `bash -n`, shellcheck, a secret scan, a size check, ruff, the script tests in `tests/` and the flake evaluating for an Apple silicon Mac.
+It runs on Linux (with zsh) or a Mac, needs Nix and spends no GitHub Actions minutes.
 
 A script test sees only its stand-ins and the few real tools `tests/lib.sh` lists, never the rest of the computer's PATH.
 On a Mac these scripts set up, it therefore starts no real `gh` or `runner-up`, and a missing stand-in fails the same way there as on Linux.
 
-The project follows the owner's baseline setup (`.baseline/profile.json`).
-The quick check before a push is `baseline lint .`, which runs shellcheck, ruff, the baseline's secret scan and size check, and its test searches.
-Ruff comes from the machine flake's pinned nixpkgs, so the quick check needs Nix.
-It refuses any finding not listed in `.baseline-lint-known`.
-`baseline gate` runs it as its lint and `./scripts/check.sh` as its tests, and never commits fixes.
-The whole suite takes about 30 seconds, so every push runs all of it, and there is no separate nightly run.
+## Quick checks and the push hook
+
+`./scripts/check.sh --quick` is the first part of the full run: `bash -n`, shellcheck, the secret scan, the size check and ruff.
+Ruff comes from the machine flake's pinned nixpkgs, so it needs Nix.
+
+`.githooks/pre-push` runs the quick checks before a push; turn it on once per clone with `git config core.hooksPath .githooks`.
+It refuses a push to any remote but `origin`, and a branch not named `<type>/<topic>` or `tmp/<topic>`.
+It checks each pushed commit in its own temporary clone, so uncommitted files neither pass nor fail a push.
+It skips deletions, `tmp/` branches and commits already on `origin`'s default branch.
+The script tests and the flake evaluation are not part of it: run `./scripts/check.sh` before a push.
 
 ## Size check
 
 The size check fails when a code file passes 1,000 lines and warns from 900.
-`.baseline-long-files` (path, tab, line count) lists the files over the 900-line warning line when it was written.
+`scripts/size-check.py` reads `.long-files` (path, tab, line count) when there is one.
 A listed file may shrink but never grow, and only a listed file may stay over 1,000 lines.
-`scripts/size-check.py`, a standard-library copy of baseline's size check, reads the same list, so `./scripts/check.sh` runs without the baseline program.
+No file is listed today.
 Code files are known by their extension (`.sh`, `.nix`, `.py` and other languages), so documents and lock files never count.
 
 ## What the checks cannot prove
@@ -28,7 +32,6 @@ They cannot prove:
 
 - that headless, Xcode, Homebrew, launchd and `systemsetup` behave on the Air as the scripts expect;
 - that Anthropic's installer and macOS's own SSH and zsh do what the `claude-code` stage expects;
-- that baseline's own install script leaves a `baseline` that lists its `gate` command in an SSH command, and that its `--schedule` loads the `baseline-refresh` job into launchd (replacing one already loaded) and the daily refresh runs, as the `baseline` stage expects;
 - that Rancher Desktop opens on its first start (macOS may ask for one click) and then makes its `docker` command;
 - that Claude Code lists the skill and the command the `skills` stage links (the checks read the links, and never start Claude Code);
 - that GitHub greets this Mac's SSH key in the `github` stage;
