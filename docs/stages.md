@@ -20,7 +20,8 @@ Finished stages are skipped, except a `machine` stage whose `machine/` has chang
 
 Other forms:
 
-- `bash setup.sh STAGE` runs one stage again. It asks for the password only when that stage uses it (`account`, `machine`, `xcode`, `restart`).
+- `bash setup.sh STAGE` runs one stage again.
+  It asks for the password only when that stage uses it (`account`, `machine`, `xcode`, `restart`).
 - `bash setup.sh --no-restart` skips the restart.
 - `bash setup.sh --list` shows what is done (`redo` beside the `machine` stage when `machine/` here differs from what it applied).
 - `./verify.sh` reads every setting back and changes nothing.
