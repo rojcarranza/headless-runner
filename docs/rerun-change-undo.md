@@ -26,6 +26,7 @@
   - Stop runner-up with `launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.github.runner-up.plist`.
   - Remove headless with its nix-darwin uninstaller.
   - Remove Claude Code with `rm -rf ~/.local/bin/claude ~/.local/share/claude` and the PATH line it added to `~/.zshenv`.
+  - Take `~/.cargo/bin` off PATH by deleting the line the `cargo-path` stage added to `~/.zshenv`.
   - Stop baseline's daily refresh with `sh ~/.baseline/install.sh --unschedule`.
   - Remove baseline with `rm -rf ~/.baseline ~/.local/bin/baseline ~/.claude/skills/baseline`.
   - To take the key back, delete it by this Mac's name on GitHub's SSH keys page and remove the `github.com` lines from `~/.ssh/known_hosts`.

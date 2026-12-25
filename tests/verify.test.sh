@@ -180,6 +180,22 @@ assert_eq "$rc" 1 "a Mac whose baseline lists no gate command fails the run"
 assert_contains "$out" "FAIL  baseline lists its gate command in a non-interactive SSH command" "and names the line"
 install_baseline "$HOME"
 
+# Intent (the captain: fix both Macs): where Rust is in ~/.cargo/bin, cargo and
+# cargo-clippy answer by name in a non-interactive SSH command.
+assert_not_contains "$("$ROOT/verify.sh" 2>&1)" "cargo" "a Mac without Rust has no cargo line"
+mkdir -p "$HOME/.cargo/bin"
+for t in cargo cargo-clippy; do printf '#!/bin/sh\necho "%s 1.96.0"\n' "$t" > "$HOME/.cargo/bin/$t"; chmod +x "$HOME/.cargo/bin/$t"; done
+printf '%s\n' 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$HOME/.zshenv"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 0 "Rust on SSH commands' PATH passes"
+assert_contains "$out" "ok    cargo runs by name in a non-interactive SSH command" "cargo has its line"
+assert_contains "$out" "ok    cargo-clippy runs by name in a non-interactive SSH command" "and so does cargo-clippy"
+printf 'export PATH=%s\n' "$T/system/bin:/usr/bin:/bin:$HOME/.local/bin:$T/homebrew/bin" >> "$HOME/.zshenv"
+out="$("$ROOT/verify.sh" 2>&1)"; rc=$?
+assert_eq "$rc" 1 "Rust off SSH commands' PATH fails the run"
+assert_contains "$out" "FAIL  cargo-clippy runs by name in a non-interactive SSH command" "and names the line"
+rm -rf "$HOME/.cargo"; write_zshenv
+
 # The switched-user check must fail when the coordinator is not running.
 stub pgrep 'case "$*" in *"-x no-mistakes"*) [ -n "${NM_RUNNING-}" ]; exit ;; esac
 exit 1'

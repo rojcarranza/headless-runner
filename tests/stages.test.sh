@@ -10,6 +10,8 @@
 # answers by name in a non-interactive SSH command. Intent (a filed defect:
 # PraiseLineup's nightly archive stage failed on a runner Mac with no Infisical
 # sign-in): the trial nightly reads the nightly's own login from its folder.
+# Intent (the captain: fix both Macs): the cargo-path stage makes cargo and
+# cargo-clippy answer by name in the shells that push.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 export HOME="$T/home" HR_NAME=builder DEV_HOME="$T/home/Dev/github.com" HR_STATE="$T/state" LOG="$T/log"
@@ -215,4 +217,34 @@ rm -rf "$HOME/.local"; INSTALLER="$T/baseline-nogate.sh" bl && fail "a baseline 
 assert_contains "$(cat "$T/out")" "baseline does not list a gate command by name" "and says so"
 CURL_FAIL=1 bl && fail "an install script that cannot be fetched stops the stage" || pass "an install script that cannot be fetched stops the stage"
 assert_contains "$(cat "$T/out")" "could not fetch baseline's install script" "and says so"
+# --- cargo-path (the captain: on a Mac where cargo sits in ~/.cargo/bin, the
+# shells that push find cargo and cargo-clippy): the stage puts that folder on
+# PATH in ~/.zshenv and installs nothing
+cp_() { bash "$ROOT/stages/cargo-path.sh" > "$T/out" 2>&1; }
+cargo_line='export PATH="$HOME/.cargo/bin:$PATH"'
+# What rustup's proxies in ~/.cargo/bin print for --version.
+rust_tool() {
+  mkdir -p "$HOME/.cargo/bin"
+  printf '#!/bin/sh\necho "%s"\n' "$2" > "$HOME/.cargo/bin/$1"; chmod +x "$HOME/.cargo/bin/$1"
+}
+rust_tool cargo "cargo 1.96.0 (30a34c682 2026-05-25)"
+rust_tool cargo-clippy "clippy 0.1.96 (ac68faa20c 2026-05-25)"
+printf 'export EDITOR=nvim' > "$HOME/.zshenv"; : > "$LOG"
+cp_; rc=$?
+assert_eq "$rc" 0 "a Mac with Rust in ~/.cargo/bin gets through the cargo-path stage"
+assert_eq "$(ssh builder@127.0.0.1 cargo --version 2>&1)" "cargo 1.96.0 (30a34c682 2026-05-25)" "a non-interactive ssh cargo --version answers by name"
+assert_eq "$(ssh builder@127.0.0.1 cargo-clippy --version 2>&1)" "clippy 0.1.96 (ac68faa20c 2026-05-25)" "and so does cargo-clippy"
+assert_eq "$(head -n 1 "$HOME/.zshenv")" "export EDITOR=nvim" "a ~/.zshenv's own lines stay"
+assert_eq "$(cat "$LOG")" "" "and nothing is fetched or installed"
+cp "$HOME/.zshenv" "$T/zshenv"
+cp_; rc=$?
+assert_eq "$rc" 0 "a second run of cargo-path passes"
+cmp -s "$HOME/.zshenv" "$T/zshenv" && pass "and leaves ~/.zshenv as it was" || fail "a second run of cargo-path changed ~/.zshenv"
+printf 'export PATH=/usr/bin:/bin\n' >> "$HOME/.zshenv"
+cp_ && fail "a ~/.zshenv that drops ~/.cargo/bin again fails the stage" || pass "a ~/.zshenv that drops ~/.cargo/bin again fails the stage"
+assert_contains "$(cat "$T/out")" "cargo does not run by name in a non-interactive shell" "and says so"
+rm -rf "$HOME/.cargo" "$HOME/.zshenv"
+cp_; rc=$?
+assert_eq "$rc" 0 "a Mac without Rust gets through the cargo-path stage"
+assert_eq "$(grep -cxF "$cargo_line" "$HOME/.zshenv")" 1 "with the folder on PATH for when Rust arrives"
 done_tests
