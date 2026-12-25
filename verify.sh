@@ -78,6 +78,15 @@ no_mistakes_gone() {
     && ! pgrep -u "$(id -u)" -x no-mistakes > /dev/null \
     && ! compgen -G "$HOME/Library/LaunchAgents/com.kunchenguid.no-mistakes*.plist" > /dev/null
 }
+# rustup's cargo and cargo-clippy, which a project's push hook calls, answer by
+# name in the shell an SSH command gets. A Mac without Rust has nothing to check.
+cargo_checks() {
+  local tool
+  for tool in cargo cargo-clippy; do
+    [ -x "$HOME/.cargo/bin/$tool" ] || continue
+    check "$tool runs by name in a non-interactive SSH command (if not: bash setup.sh cargo-path)" over_ssh "$tool" --version
+  done
+}
 # A fresh login shell of this user, as Terminal starts one: its PATH is built by
 # /etc/zshenv and the profiles. Not this script's PATH, which lists the Nix
 # system's and Homebrew's folders itself (lib/common.sh) and so finds a tool
@@ -148,6 +157,7 @@ check "Claude Code is installed at ~/.local/bin/claude" "$HOME/.local/bin/claude
 check "Claude Code is $CLAUDE_CODE_MIN or later (if not: bash setup.sh claude-code)" claude_recent
 check "claude runs by name in a non-interactive SSH command" over_ssh claude --version
 check "baseline lists its gate command in a non-interactive SSH command" baseline_gate_listed
+cargo_checks
 check "DEV_HOME is set to $DEV_HOME in ~/.zprofile" grep -qxF "export DEV_HOME=\"$DEV_HOME\"" "$HOME/.zprofile"
 # Every clone sits at ~/Dev/github.com/<owner>/<repo>.
 check "this repository is at $DEV_HOME/rojcarranza/headless-runner" test -d "$DEV_HOME/rojcarranza/headless-runner/.git"
