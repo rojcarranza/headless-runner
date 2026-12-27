@@ -8,6 +8,9 @@
   Delete its client secret in Infisical to stop it.
 - FileVault is turned off and auto sign-in is on, so the Mac works after any restart; anyone holding the Air can read every account's files on it.
 - SSH takes keys only; only the keys in `keys/` and the user's own key get in.
+  The `machine` stage applies that only when the settings hold a usable key of another computer in `sshKeys`.
+  Without one it stops before anything changes and says which file to add the key to, because password sign-in would be off and every other computer turned away.
+  A key that is only in `~/.ssh/authorized_keys` does not count, and settings with `"keyOnlySsh": false` keep password sign-in on and need no other key.
 - The Nix Tailscale module's own `/etc/resolver/ts.net` is switched off in `machine/machine.nix`: tailscaled writes its own resolver files, and nix-darwin's link into the Nix store made Tailscale log "path escapes from parent".
 - Tailscale SSH stays off (`tailscale set --ssh=false`).
   When on, it answers port 22 itself and, in the tailnet's check mode, asks for a browser approval every 12 hours.

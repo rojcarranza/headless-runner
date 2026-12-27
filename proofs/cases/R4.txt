@@ -1,0 +1,48 @@
+new A1:all:finished
+new A1:all:finished A2:all:finished
+new A1:all:finished A1:all:finished B1:all:finished
+new A1:all:finished B2:all:finished
+new A1:all:finished B2:all:finished A3:all:finished
+new A1:all:early B2:all:finished
+new A1:all:halfway A1:all:finished
+new A1:all:halfway A1:machine:finished
+new A1:all:taken A1:all:finished
+new A1:all:taken A2:all:finished
+new A1:all:taken B1:all:finished A2:all:finished
+new A1:all:taken B2:all:finished A2:all:finished
+new A1:machine:early A1:all:finished
+new A1:machine:early B2:all:finished
+new A1:machine:finished B2:all:finished B2:machine:finished A1:all:finished B3:all:finished
+new A2:all:finished A2:machine:early B1:all:finished A3:all:finished
+new A2:all:finished A2:machine:halfway B1:all:finished
+new A2:all:finished A2:machine:taken B1:all:finished A2:all:finished
+new A2:all:finished A3:all:early B1:all:finished A3:all:finished
+new A2:all:finished A3:all:halfway B1:all:finished A3:all:finished A3:machine:finished
+new A2:all:finished A3:all:taken B1:all:finished A3:all:finished
+new A2:all:finished B1:machine:early B1:all:finished A3:all:finished
+new A2:all:finished B1:machine:halfway B1:all:finished A2:all:finished
+new A2:all:finished B1:machine:taken A2:all:finished B1:all:finished
+new A2:all:finished B3:machine:taken B4:all:finished
+new A2:all:finished B1:stage:finished A2:all:finished B1:all:finished
+new A2:all:finished B1:stage:early B1:all:finished A3:all:finished
+new A2:all:finished B1:stage:halfway B1:all:finished A2:all:finished
+new A2:all:finished B1:stage:taken A2:all:finished B3:all:finished
+new A2:all:finished A2:skills:finished B1:all:finished
+new A2:all:finished B1:skills:finished B1:all:finished A3:all:finished
+new A1:all:finished B2:machine:finished C3:all:finished A1:all:finished B3:all:finished
+marked-A1 A1:all:finished
+marked-A1 A2:all:finished
+marked-A1 B2:all:finished
+marked-A1 B1:all:finished A2:all:finished
+marked-A1 A1:machine:early B2:all:finished A2:all:finished
+marked-A1 A2:machine:taken B1:all:finished
+marked-A1 B2:machine:early B2:all:finished A3:all:finished
+marked-A1 B2:machine:finished A1:all:finished
+unnamed-1 A1:all:finished
+unnamed-1 A2:all:finished
+unnamed-1 A2:machine:early A2:all:finished
+unnamed-1 A2:machine:finished A3:all:finished B1:all:finished
+stopped-1 A1:all:finished
+stopped-1 A2:all:finished
+stopped-1 A1:all:finished A2:all:finished
+stopped-1 A2:machine:finished A3:all:finished

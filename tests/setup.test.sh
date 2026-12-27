@@ -17,10 +17,10 @@ mkdir -p "$T/r/machines" "$T/r/keys"; (cd "$ROOT" && tar -cf - setup.sh pins.env
 for s in account retire-no-mistakes machine claude-code cargo-path skills xcode runner-up github projects idle-sweep restart; do
   printf '#!/bin/sh\necho %s >> "$LOG"\n[ -z "${HR_PASSWORD-}" ] || echo %s >> "$LOGPW"\n[ "${STUB_FAIL-}" = %s ] && exit 1\n' "$s" "$s" "$s" > "$T/r/stages/$s.sh"
 done
-# The machine stand-in keeps the copy of machine/ the real stage applies, made
-# by the real lib/config.sh (with this user's own key, as the account stage leaves it).
+# The machine stand-in takes machine/ the way the real stage does, through the
+# real lib/config.sh (with this user's own key, as the account stage leaves it).
 mkdir -p "$HOME/.ssh"; make_key "$HOME/.ssh/id_ed25519"
-printf '. "$(dirname "$0")/../lib/common.sh"; . "$HR_ROOT/lib/config.sh"\nensure_machine_file > /dev/null; assemble_config "$HR_CONFIG"\n' >> "$T/r/stages/machine.sh"
+printf '. "$(dirname "$0")/../lib/common.sh"; . "$HR_ROOT/lib/config.sh"\nensure_machine_file > /dev/null; take_machine\n' >> "$T/r/stages/machine.sh"
 for s in account retire-no-mistakes machine claude-code cargo-path skills xcode runner-up github projects idle-sweep restart; do echo 'exit 0' >> "$T/r/stages/$s.sh"; done
 run() { : > "$LOG"; : > "$LOGPW"; "$T/r/setup.sh" "$@" 2>&1; }
 # old_mac [STAGE]: a Mac an earlier setup.sh set up, before STAGE existed when
@@ -110,4 +110,12 @@ run > /dev/null
 : > "$LOG"; out="$("$T/download/setup.sh" 2>&1)" && fail "a changed machine/ in another copy stops the run" || pass "a changed machine/ in another copy stops the run"
 assert_contains "$out" "and that run was from another copy: $T/r. Run bash setup.sh machine to apply this copy's machine/" "and names the copy the machine stage last ran from"
 assert_eq "$(cat "$LOG")" "" "and no stage runs"
+
+# Intent (a filed defect, and rule R4 in VISION.md): a failed bash setup.sh
+# machine took the marker away, and a plain run from an older copy then applied
+# its older machine/. proofs/cases/R4.sh owns which runs stop, in any order of
+# runs; this owns that the stop still names the copy.
+STUB_FAIL=machine run machine > /dev/null && fail "the machine stage fails when named" || pass "the machine stage fails when named"
+out="$("$T/download/setup.sh" 2>&1)" && fail "an older copy stops after a failed machine stage" || pass "an older copy stops after a failed machine stage"
+assert_contains "$out" "and that run was from another copy: $T/r." "and names the copy the Mac has its machine/ from"
 done_tests
