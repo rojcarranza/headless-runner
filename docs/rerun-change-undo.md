@@ -3,7 +3,7 @@
 - Run `bash setup.sh` again any time; every stage is safe to repeat.
   A second Mac needs no code change: sign in there as its own administrator and run it.
 - A Mac set up before a stage was added (such as `claude-code`) gets it with `git pull` in its clone, then `bash setup.sh`: only the stages not done yet run.
-- A change to `machine/`, such as a tool added (gh-axi, chrome-devtools-axi, lavish-axi, infisical, node, go, golangci-lint) or a version moved, reaches a Mac with `git pull` in its clone, then `bash setup.sh`.
+- A change to `machine/`, such as a tool added (gh-axi, chrome-devtools-axi, lavish-axi, infisical, node, go, golangci-lint, Java) or a version moved, reaches a Mac with `git pull` in its clone, then `bash setup.sh`.
   The `machine` stage keeps a copy of the `machine/` it applied, in `~/.headless-runner/config/<name>/`, and the name of the checkout it took it from, also when the stage then stopped before it was done.
   When this checkout's `machine/` differs from that copy and came from this checkout last, `setup.sh` names the changed files and runs the stage again.
   When it came from another copy, `setup.sh` stops before asking for the password and says so, because this copy may be the older one: `bash setup.sh machine` applies the copy you are in.

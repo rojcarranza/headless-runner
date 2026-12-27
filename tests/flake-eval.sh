@@ -16,6 +16,8 @@
 # gate can run its npx lint step. The machine stage installs it from Homebrew.
 # Intent (a filed defect: bam's push hook stopped on a runner Mac because
 # golangci-lint was not installed): a work computer gets Go and golangci-lint.
+# Intent (filed task: declare Java so PraiseLineup can push): a work computer
+# gets a Java 11 or newer, which its TLA+ proofs need, from the machine flake.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"
@@ -36,7 +38,8 @@ case "$drv" in /nix/store/*-darwin-system-*.drv) pass "machine flake evaluates f
 # /etc/zshenv gives every shell.
 cfg="$(nix eval --json "path:$dir#darwinConfigurations.machine.config" \
   --apply 'c: { brewfile = c.homebrew.brewfile; path = c.environment.systemPath;
-    tools = map (p: p.pname or p.name) c.environment.systemPackages; }')"
+    tools = map (p: p.pname or p.name) c.environment.systemPackages;
+    java = map (p: p.version) (builtins.filter (p: builtins.match ".*jdk.*" (p.pname or "") != null) c.environment.systemPackages); }')"
 brewfile="$(jq -r .brewfile <<< "$cfg")" path="$(jq -r .path <<< "$cfg")"
 assert_eq "$(jq -r '.tools | index("chrome-devtools-axi") != null' <<< "$cfg")" true "the Nix system installs chrome-devtools-axi"
 assert_eq "$(jq -r '.tools | index("lavish-axi") != null' <<< "$cfg")" true "the Nix system installs lavish-axi"
@@ -47,6 +50,7 @@ assert_contains "$brewfile" 'brew "infisical/get-cli/infisical", trusted: true' 
 assert_contains "$brewfile" 'brew "node"' "the Brewfile installs Node.js (node, npm, npx)"
 assert_contains "$brewfile" 'brew "go"' "the Brewfile installs Go"
 assert_contains "$brewfile" 'brew "golangci-lint"' "and golangci-lint, which bam's push hook runs"
+assert_eq "$(jq -r '.java | any(split(".")[0] | tonumber >= 11)' <<< "$cfg")" true "the Nix system installs Java 11 or newer"
 assert_eq "${path##*:}" /opt/homebrew/bin "Homebrew's folder ends every shell's PATH"
 assert_contains ":$path:" ":/run/current-system/sw/bin:" "the Nix system's tools stay on that PATH, so they come before Homebrew's"
 etc="$(nix eval --json "path:$dir#darwinConfigurations.machine.config.environment.etc" --apply 'e: builtins.filter (n: e.${n}.enable) (builtins.attrNames e)' | jq -c .)"
