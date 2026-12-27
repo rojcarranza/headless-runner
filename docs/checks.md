@@ -1,10 +1,17 @@
 # Checks
 
 `./scripts/check.sh` is the full run: `bash -n`, shellcheck, a secret scan, a size check, ruff, the script tests in `tests/` and the flake evaluating for an Apple silicon Mac.
-It runs on Linux (with zsh) or a Mac, needs Nix and spends no GitHub Actions minutes.
+It runs on Linux (with zsh) or a Mac, needs Nix and spends no GitHub Actions minutes; the plan check below is the one job that runs on GitHub by itself.
 
 A script test sees only its stand-ins and the few real tools `tests/lib.sh` lists, never the rest of the computer's PATH.
 On a Mac these scripts set up, it therefore starts no real `gh` or `runner-up`, and a missing stand-in fails the same way there as on Linux.
+
+## The plan check
+
+`.github/workflows/plan-first.yml` runs on every pull request, on GitHub's Linux runner.
+`scripts/plan-first.sh` refuses a change to code that [`VISION.md`](../VISION.md) lists under a rule with no proof yet, and `scripts/proofs.sh` runs every proof there is.
+Both scripts and the workflow are copies from the `new-project` skill: change them only in a pull request of their own.
+To run them here, commit, then `sh scripts/plan-first.sh guard origin/main` and `sh scripts/proofs.sh`.
 
 ## Quick checks and the push hook
 
