@@ -66,7 +66,8 @@ def machineStage (mac : Mac) (password : String) : Run :=
     { commands := (if mac.homebrew then [] else [sudo password ["-v"]]) ++
         [headless password "connect", headless password "admin", headless password "apply",
           headless password "tailscale", headless password "tailscale" ["--wait"]]
-      files := [{ name := "settings.json", text := "keyOnlySsh" }, headlessEnv] }
+      files := [{ name := "settings.json", text := "keyOnlySsh" }, headlessEnv,
+        { name := "machine-from", text := "the checkout" }] }
   else { finished := false }
 
 def xcodeStage (password : String) : Run :=

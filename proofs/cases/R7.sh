@@ -24,6 +24,7 @@ make_key "$T/own"; make_key "$T/other"
 # in $KEEP and then starts the real one. rm keeps a copy there of what it
 # deletes, so a file that is gone at the end of the run counts too.
 mkdir "$T/noted"
+# shellcheck disable=SC2016 # the stand-ins' own text, expanded when they run
 for t in "$T"/tools/*; do
   name="${t##*/}"
   {
@@ -39,6 +40,7 @@ for t in "$T"/tools/*; do
   chmod +x "$T/noted/$name"
 done
 
+# shellcheck disable=SC2016 # a password with the marks a shell would expand
 password_of() {
   case "$1" in
     plain) printf %s 'sentinel-password-9f3' ;;
@@ -57,10 +59,10 @@ sys.exit(subprocess.run(sys.argv[2:], stdin=keyboard).returncode)' "$@"
 }
 
 answer() {
-  local stages="$1" given="$2" login="$3" brew="$4" keys="$5" password ends=stopped lines=clean files=clean run
-  password="$(password_of "$6"; echo .)"; password="${password%.}"
-  make_work_mac "$CASE"
-  export KEEP="$CASE/kept" TMPDIR="$CASE/tmp"
+  local stages="$2" given="$3" login="$4" brew="$5" keys="$6" password ends=stopped lines=clean files=clean run
+  password="$(password_of "$7"; echo .)"; password="${password%.}"
+  make_work_mac "$1"
+  export KEEP="$1/kept" TMPDIR="$1/tmp"
   mkdir -p "$KEEP/files" "$TMPDIR" "$HR_STATE"
   printf '%s\n' "$password" > "$WORK_MAC/password"
   cp "$T/own" "$HOME/.ssh/id_ed25519"; cp "$T/own.pub" "$HOME/.ssh/id_ed25519.pub"

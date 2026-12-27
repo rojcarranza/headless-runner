@@ -22,12 +22,19 @@ structure Settings where
 
 def Settings.passwordOff (s : Settings) : Bool := s.keyOnly != some false
 
-/-- The mark a finished machine stage leaves: which copy of the scripts ran it, and whether the
-`machine/` folder of the copy that runs now differs from the one it applied. -/
-inductive Mark where
+/-- Where the Mac took its `machine/` folder from last, if it ever did: from the copy of the scripts
+that runs now, or from another one or one nobody can name. `changed` says whether this copy's folder
+differs from it, and `done` whether the machine stage is done. -/
+inductive Last where
   | none
-  | here (changed : Bool)
-  | elsewhere (changed : Bool)
+  | here (changed done : Bool)
+  | elsewhere (changed done : Bool)
+
+/-- The machine stage has to run again. -/
+def Last.undone : Last → Last
+  | .none => .none
+  | .here changed _ => .here changed false
+  | .elsewhere changed _ => .elsewhere changed false
 
 structure Mac where
   /-- This Mac's own key, once it has one. -/
@@ -39,7 +46,7 @@ structure Mac where
   /-- The files in `keys/`, each as its lines. -/
   keyFiles : List (List Line)
   accountDone : Bool
-  machine : Mark
+  machine : Last
   /-- Whether SSH takes a password, and the keys it lets in. -/
   passwordOn : Bool
   authorized : List Line
@@ -81,7 +88,7 @@ def machineStage (mac : Mac) : Option Mac :=
     if settings.passwordOff && !otherIn own settings.keys then none
     else some { mac with
       saved := some settings
-      machine := .here false
+      machine := .here false true
       passwordOn := !settings.passwordOff
       authorized := settings.keys }
 
@@ -91,7 +98,7 @@ def setup (way : Way) (fresh : Nat) (mac : Mac) : Mac × Bool :=
   let onMachine (mac : Mac) : Mac × Bool :=
     match machineStage mac with
     | some after => (after, true)
-    | none => ({ mac with machine := .none }, false)
+    | none => ({ mac with machine := mac.machine.undone }, false)
   match way with
   | .account =>
     match accountStage fresh mac with
@@ -100,13 +107,13 @@ def setup (way : Way) (fresh : Nat) (mac : Mac) : Mac × Bool :=
   | .machine => onMachine mac
   | .all =>
     match mac.machine with
-    | .elsewhere true => (mac, false)
-    | mark =>
+    | .elsewhere true _ => (mac, false)
+    | last =>
       match (if mac.accountDone then some mac else accountStage fresh mac) with
       | none => (mac, false)
       | some ready =>
-        match mark with
-        | .here false | .elsewhere false => (ready, true)
+        match last with
+        | .here false true | .elsewhere false true => (ready, true)
         | _ => onMachine ready
 
 /-- Whether a key of another computer gets into this Mac. -/
@@ -165,7 +172,7 @@ theorem R1 (way : Way) (fresh : Nat) (before : Mac)
       ∀ result : Mac × Bool,
         result = (match machineStage mac with
           | some after => (after, true)
-          | none => ({ mac with machine := .none }, false)) →
+          | none => ({ mac with machine := mac.machine.undone }, false)) →
         result.1.passwordOn = false → result.1.otherGetsIn := by
     intro mac on result eq off
     split at eq

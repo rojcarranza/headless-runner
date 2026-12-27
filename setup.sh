@@ -24,6 +24,14 @@ STAGES=(account retire-no-mistakes machine claude-code cargo-path skills xcode r
 # projects, which runs PraiseLineup's scripts and the nightly.
 PASSWORD_STAGES=" account machine xcode restart "
 
+is_stage() {
+  local s
+  # Not a pipe into grep -q: it stops reading at the first match, and under
+  # pipefail that would now and then call a real stage unknown.
+  for s in "${STAGES[@]}"; do [ "$s" != "$1" ] || return 0; done
+  return 1
+}
+
 usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 run_stage() {
@@ -60,22 +68,23 @@ done
 
 require_apple_silicon_mac
 if [ -n "$want" ]; then
-  printf '%s\n' "${STAGES[@]}" | grep -qx "$want" || die "unknown stage '$want'; stages are: ${STAGES[*]}"
-  stage_clear "$want"
-elif stage_done machine && changed="$(machine_changes)" && [ -n "$changed" ]; then
-  # From the checkout that last ran the stage, a changed machine/ is a git pull
-  # or an edit made there, so the stage runs again. From another copy, such as
-  # the first download, or after a run whose marker names no checkout, this
-  # copy may be the older one and running the stage would put its older system
-  # back, so the person chooses. Both happen before the password is asked.
-  from="$(stage_ran_from machine)"
+  is_stage "$want" || die "unknown stage '$want'; stages are: ${STAGES[*]}"
+  if [ "$want" = machine ]; then machine_undone; else stage_clear "$want"; fi
+elif machine_taken && changed="$(machine_changes)" && [ -n "$changed" ]; then
+  # From the checkout the Mac took machine/ from last, a changed machine/ is a
+  # git pull or an edit made there, so the stage runs again. From another copy,
+  # such as the first download, or when no checkout is known, this copy may be
+  # the older one and running the stage would put its older system back, so the
+  # person chooses. That holds for a stage that stopped before it was done too.
+  # Both happen before the password is asked.
+  from="$(machine_from)"
   if [ -z "$from" ]; then
     die "machine/ here differs from what the machine stage last applied on this Mac ($changed). Run bash setup.sh machine to apply it"
   elif ! [ "$from" -ef "$HR_ROOT" ]; then
     die "machine/ here differs from what the machine stage last applied on this Mac ($changed), and that run was from another copy: $from. Run bash setup.sh machine to apply this copy's machine/, or bash setup.sh from that copy to keep what the Mac has"
   fi
   say "machine/ changed since the machine stage last ran ($changed); running it again"
-  stage_clear machine
+  machine_undone
 fi
 if [ -z "$want" ] || [[ "$PASSWORD_STAGES" == *" $want "* ]]; then need_password; fi
 

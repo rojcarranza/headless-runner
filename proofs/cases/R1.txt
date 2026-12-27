@@ -24,6 +24,13 @@ all own done here-changed - on:own,other -
 all own done elsewhere on:own on:own -
 all own done elsewhere-changed on:own on:own -
 all own done elsewhere-changed on:own,other on:own,other -
+all own done stopped-here on:own on:own,other -
+all own done stopped-here on:own,other on:own -
+all own done stopped-here-changed on:own on:own,other -
+all own done stopped-here-changed on:own,other on:own -
+all own done stopped-elsewhere - on:own -
+all own done stopped-elsewhere - on:own,other -
+all own done stopped-elsewhere-changed on:own,other on:own,other -
 all own todo here on:own on:own other
 all own todo here-changed on:own on:own other
 account own todo todo on:own - other

@@ -26,8 +26,11 @@ def run (line : String) : Option String := do
   let mac : Mac := {
     own := ← [("own", some 0), ("no-own", none)].lookup own
     accountDone := ← [("done", true), ("todo", false)].lookup account
-    machine := ← [("todo", Mark.none), ("here", .here false), ("here-changed", .here true),
-      ("elsewhere", .elsewhere false), ("elsewhere-changed", .elsewhere true)].lookup machine
+    machine := ← [("todo", Last.none), ("here", .here false true), ("here-changed", .here true true),
+      ("elsewhere", .elsewhere false true), ("elsewhere-changed", .elsewhere true true),
+      ("stopped-here", .here false false), ("stopped-here-changed", .here true false),
+      ("stopped-elsewhere", .elsewhere false false),
+      ("stopped-elsewhere-changed", .elsewhere true false)].lookup machine
     file := ← settings file
     saved := ← settings saved
     keyFiles := ← if keys == "-" then some [] else (keys.splitOn "/").mapM lines

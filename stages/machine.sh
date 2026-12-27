@@ -15,9 +15,9 @@ need_password
 [ ! -d "${HR_TAILSCALE_APP:-/Applications/Tailscale.app}" ] \
   || die "the Tailscale app is installed. headless runs Tailscale as a background service instead and refuses to run beside the app: remove the app, then run bash setup.sh again"
 
-# Assembled right after the check, so what was checked is what headless reads.
+# Taken right after the check, so what was checked is what headless reads.
 require_way_in
-assemble_config "$HR_CONFIG"
+take_machine
 # headless's scripts come from the same commit the flake locks for its nix-darwin
 # module, so one pin (machine/flake.nix and flake.lock) moves both.
 HEADLESS_REF="$(jq -r '.nodes.headless.locked.rev' "$HR_ROOT/machine/flake.lock")"

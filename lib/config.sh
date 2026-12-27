@@ -72,6 +72,34 @@ machine_changes() {
   printf '%s' "$list"
 }
 
+# Which checkout's machine/ the Mac took last (rule R4 in VISION.md). The done
+# marker names it while the stage is done, and goes when the stage has to run
+# again; $MACHINE_FROM keeps the name from then on, also through a stage that
+# stops. It is empty while nobody can tell. The marker is read first: an older
+# setup.sh writes only that one.
+MACHINE_FROM="$HR_STATE/machine-from"
+machine_from() {
+  if stage_done machine; then stage_ran_from machine; else cat "$MACHINE_FROM" 2> /dev/null || true; fi
+}
+machine_from_is() { mkdir -p "$HR_STATE"; printf '%s' "$1" > "$MACHINE_FROM"; }
+
+# machine_taken: true once the Mac took any checkout's machine/.
+machine_taken() { stage_done machine || [ -s "$MACHINE_FROM" ] || compgen -G "$HR_CONFIG/*.nix" > /dev/null; }
+
+# machine_undone: the machine stage has to run again. The name is kept before
+# the marker that holds it goes.
+machine_undone() { machine_from_is "$(machine_from)"; stage_clear machine; }
+
+# take_machine: this checkout's machine/ and settings become the ones the Mac
+# has. No checkout is named while the files are half copied, so a run stopped
+# there leaves a Mac that asks which copy to apply.
+take_machine() {
+  machine_from_is ""
+  stage_clear machine
+  assemble_config "$HR_CONFIG"
+  machine_from_is "$HR_ROOT"
+}
+
 # Rancher Desktop shows a first-run window, and starts no Docker until a person
 # closes it, when it has no settings file and no deployment profile. A defaults
 # profile skips that window, so the nightly's local server can start Docker with

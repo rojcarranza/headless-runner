@@ -129,6 +129,7 @@ make_work_mac() {
 # stand_in_mac_commands BIN: the macOS commands make_work_mac names. sudo reads
 # the password from standard input, as sudo -S does, and refuses a wrong one; it
 # runs nothing but Remote Login's switch. sleep returns at once.
+# shellcheck disable=SC2016,SC2028 # the stand-ins' own text, expanded when they run
 stand_in_mac_commands() {
   local c
   for c in uname id sysadminctl xcode-select nc open curl mas xcodebuild xcrun sleep sudo; do
@@ -156,6 +157,7 @@ case "$*" in *"systemsetup -setremotelogin on") rm -f "$WORK_MAC/login-off" ;; e
 # stops without this Mac's key pair, as headless does, and reads the password
 # the way headless's secret-run.sh does (sh -c on what follows cmd: in
 # headless.env); apply.sh leaves the settings it switched to in $WORK_MAC/applied.
+# shellcheck disable=SC2016 # the stand-ins' own text, expanded when they run
 stand_in_headless() {
   local s mac="$1/skills/headless/scripts/mac"
   mkdir -p "$mac"
@@ -174,10 +176,10 @@ stand_in_headless() {
   git -C "$1" add -A
   git -C "$1" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false commit -q -m "stand-in"
 }
-# answer_cases FUNCTION: runs FUNCTION on each line of standard input, its words
-# as arguments, and prints the answers in the order of the lines. Six run at a
-# time, each in a shell of its own, so FUNCTION gives each Mac it makes the
-# folder $CASE, which no other case uses.
+# answer_cases FUNCTION: runs FUNCTION DIR WORD... on each line of standard
+# input, split into its words, and prints the answers in the order of the lines.
+# Six run at a time, each in a shell of its own; DIR is a path no other case
+# uses, for the Mac the case makes.
 answer_cases() {
   local answer="$1" line n=0 w
   make_work_mac "$T/first" # what the Macs share is made before the shells start
@@ -187,10 +189,9 @@ answer_cases() {
     (
       i="$w"
       while [ "$i" -le "$n" ]; do
-        CASE="$T/case$i"
         # shellcheck disable=SC2046 # a case is its words
-        "$answer" $(cat "$T/cases/$i") > "$T/cases/$i.answer"
-        rm -rf "$CASE"
+        "$answer" "$T/case$i" $(cat "$T/cases/$i") > "$T/cases/$i.answer"
+        rm -rf "$T/case$i"
         i=$((i + 6))
       done
     ) &
