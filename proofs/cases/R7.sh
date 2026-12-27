@@ -51,9 +51,14 @@ password_of() {
   esac
 }
 # type_in FILE COMMAND...: COMMAND with a terminal as its input, on which FILE is typed.
+# The terminal echoes what is typed, and on macOS bash's read -s waits until someone
+# has read that echo off the screen.
 type_in() {
-  python3 -I -c 'import os, pty, subprocess, sys
+  python3 -I -c 'import os, pty, subprocess, sys, threading
 screen, keyboard = pty.openpty()
+def watch():
+    while os.read(screen, 1024): pass
+threading.Thread(target=watch, daemon=True).start()
 os.write(screen, open(sys.argv[1], "rb").read())
 sys.exit(subprocess.run(sys.argv[2:], stdin=keyboard).returncode)' "$@"
 }

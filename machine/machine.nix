@@ -39,6 +39,8 @@ in
   # @biomejs/biome@... lint). It comes from Homebrew, not the Nix system:
   # a program that cannot read the login shell falls back to a fixed PATH,
   # which lists /opt/homebrew/bin and not /run/current-system/sw/bin.
+  # go and golangci-lint are what bam's push hook builds, tests and lints with;
+  # its SETUP.md names these two formulas.
   homebrew = {
     enable = true;
     onActivation = {
@@ -51,13 +53,15 @@ in
       "mas"
       "infisical/get-cli/infisical"
       "node"
+      "go"
+      "golangci-lint"
     ];
     casks = [ "rancher" ];
   };
 
   # nix-darwin's /etc/zprofile leaves out macOS's path_helper, the only thing
-  # that read /etc/paths.d/homebrew, so without this line brew, mas, infisical
-  # and node are "command not found" in Terminal and over SSH. Last, so the nix tools
+  # that read /etc/paths.d/homebrew, so without this line brew and everything it
+  # installs are "command not found" in Terminal and over SSH. Last, so the nix tools
   # above (git, python3) still come before Homebrew's copies.
   environment.systemPath = lib.mkAfter [ "${config.homebrew.prefix}/bin" ];
 
