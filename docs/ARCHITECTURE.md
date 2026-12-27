@@ -20,3 +20,4 @@ Some tools are left unpinned:
 - The Infisical CLI comes from Infisical's own Homebrew tap, because nixpkgs trails its releases.
 - Node.js comes from Homebrew, because Homebrew's folder, unlike the Nix system's, stays on the fallback PATH a program uses when it cannot read the login shell.
   A Mac keeps the version it first installed.
+- Go and golangci-lint come from Homebrew too: bam's `SETUP.md` names those formulas, and a Mac likewise keeps the version it first installed.

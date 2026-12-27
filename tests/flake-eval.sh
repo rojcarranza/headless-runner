@@ -14,6 +14,8 @@
 # /etc/resolver/ts.net, which tailscaled writes itself.
 # Intent (the captain): a work computer gets Node.js with npx, so a project's
 # gate can run its npx lint step. The machine stage installs it from Homebrew.
+# Intent (a filed defect: bam's push hook stopped on a runner Mac because
+# golangci-lint was not installed): a work computer gets Go and golangci-lint.
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 dir="$T/cfg"
@@ -43,6 +45,8 @@ assert_contains "$brewfile" 'tap "infisical/get-cli"' "the Brewfile taps Infisic
 # Homebrew 6 and later load a non-official tap's formula only when it is trusted.
 assert_contains "$brewfile" 'brew "infisical/get-cli/infisical", trusted: true' "and installs its infisical formula, trusted"
 assert_contains "$brewfile" 'brew "node"' "the Brewfile installs Node.js (node, npm, npx)"
+assert_contains "$brewfile" 'brew "go"' "the Brewfile installs Go"
+assert_contains "$brewfile" 'brew "golangci-lint"' "and golangci-lint, which bam's push hook runs"
 assert_eq "${path##*:}" /opt/homebrew/bin "Homebrew's folder ends every shell's PATH"
 assert_contains ":$path:" ":/run/current-system/sw/bin:" "the Nix system's tools stay on that PATH, so they come before Homebrew's"
 etc="$(nix eval --json "path:$dir#darwinConfigurations.machine.config.environment.etc" --apply 'e: builtins.filter (n: e.${n}.enable) (builtins.attrNames e)' | jq -c .)"
