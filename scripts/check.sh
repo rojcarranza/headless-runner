@@ -12,7 +12,7 @@ case "${1-}" in
   *) echo "usage: check.sh [--quick]" >&2; exit 2 ;;
 esac
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-files=(setup.sh verify.sh idle-sweep.sh stages/*.sh projects/*.sh lib/*.sh scripts/*.sh tests/*.sh .githooks/pre-push)
+files=(setup.sh verify.sh idle-sweep.sh stages/*.sh projects/*.sh lib/*.sh scripts/*.sh tests/*.sh proofs/cases/*.sh .githooks/pre-push)
 
 echo "== bash -n"
 for f in "${files[@]}"; do bash -n "$f"; done

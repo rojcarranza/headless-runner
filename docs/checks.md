@@ -13,6 +13,12 @@ On a Mac these scripts set up, it therefore starts no real `gh` or `runner-up`, 
 Both scripts and the workflow are copies from the `new-project` skill: change them only in a pull request of their own.
 To run them here, commit, then `sh scripts/plan-first.sh guard origin/main` and `sh scripts/proofs.sh`.
 
+A proof is in two parts.
+`proofs/Rules/<rule>.lean` states the rule and proves it for every input of the design written there.
+`proofs/cases/<rule>.sh` then runs the shipped scripts on the cases in `<rule>.txt`, and each answer must be the one the design gives; it says what a case and an answer mean.
+The cases use the stand-ins in `tests/lib.sh`, as the script tests do, and need bash, git, jq, python3 and ssh-keygen.
+`./scripts/check.sh` lints the case scripts and does not run the proofs.
+
 ## Quick checks and the push hook
 
 `./scripts/check.sh --quick` is the first part of the full run: `bash -n`, shellcheck, the secret scan, the size check and ruff.
@@ -42,6 +48,7 @@ They cannot prove:
 - that Rancher Desktop opens on its first start (macOS may ask for one click) and then makes its `docker` command;
 - that Claude Code lists the skill and the command the `skills` stage links (the checks read the links, and never start Claude Code);
 - that GitHub greets this Mac's SSH key in the `github` stage;
+- that sshd on a real Mac refuses passwords and takes the keys as headless's settings say (the proof of R1 takes headless's word for both);
 - that a one-shot login agent started from an SSH session reads gh's sign-in from the keychain (the GitHub sign-in check relies on it);
 - that SIGTERM closes the real Infinitary window;
 - that `HIDIdleTime` reads the keyboard and mouse idle time as `ioreg` prints it;

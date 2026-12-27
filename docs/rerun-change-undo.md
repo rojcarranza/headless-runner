@@ -17,6 +17,7 @@
   The checkout that first runs the `machine` stage makes it, the `runner-up` stage copies it to the clone, and `.gitignore` keeps it out of git, as it does `keys/*.pub`.
   A checkout without it (a fresh download on a Mac already set up, or another working copy) reapplies the settings the `machine` stage last applied, `~/.headless-runner/config/<name>/settings.json`, instead of making a new file.
   A new file would hold only this Mac's own key and that checkout's `keys/`, and key-only SSH would turn every other computer away.
+  Wherever the settings come from, the stage stops before it applies any that would do that (see [Security notes](security.md)).
 
 ## Undoing it
 
