@@ -28,6 +28,8 @@ in
     pkgs.python3
     pkgs.jq
     pkgs.shellcheck
+    # Java 11 or newer: PraiseLineup's push hook checks its TLA+ rules with it.
+    pkgs.jdk21
   ];
 
   # Homebrew itself is installed by stages/machine.sh before the switch.
