@@ -10,6 +10,9 @@
   On a Mac set up as above, the stage first ran from the download, before the `runner-up` stage made the clone, so the first `machine/` change pulled into the clone stops once this way.
   So does the first one on a Mac whose `machine` stage ran before markers named their checkout, or stopped before it was done under an earlier `setup.sh`, and any run after a stage that stopped halfway through copying `machine/`.
   After `bash setup.sh machine` in the clone, later changes apply by themselves.
+- A Mac whose `machine` stage first ran before pull request #38 can still show `openat ts.net: path escapes from parent` in `tailscale status` after a later run removed the link that caused it.
+  tailscaled (seen with 1.104.5) keeps that old error in memory until its DNS settings change or it restarts; rewriting the file does not clear it.
+  `tailscale set --accept-dns=false; tailscale set --accept-dns=true` clears it without a restart: connections stay up, and Tailscale names stop resolving only for the moment between the two.
 - A change to another stage that is already done reaches it with `git pull`, then that stage by name: `bash setup.sh STAGE`.
   `./verify.sh` fails a Claude Code older than the minimum in `pins.env`; `bash setup.sh claude-code` updates it.
 - `machines/<name>.json` holds one computer's public settings (user, host name, public SSH keys, auto sign-in).
