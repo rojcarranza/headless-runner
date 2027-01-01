@@ -24,6 +24,7 @@
 
 ## Undoing it
 
+- Undo the `dod` stage: delete `~/.config/mise/conf.d/headless-runner.toml`, run `mise implode`, which removes mise's downloaded tools, then `brew uninstall mise`. The roj clone stays.
 - Undo the idle sweep: `launchctl bootout gui/$(id -u)/com.headless-runner.idle-sweep`, then delete `~/Library/LaunchAgents/com.headless-runner.idle-sweep.plist`.
 - Undo the rest:
   - Turn off auto sign-in in `machines/<name>.json` (`"autoLogin": false`) and run `bash setup.sh machine`.
